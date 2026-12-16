@@ -1,6 +1,7 @@
 """Proposer des correspondances entre les factures et le référentiel produits.
 
 Exécution : python3 pipeline/matching/match_facture_products.py
+Prérequis : data/prepared/factures_fournisseurs.json généré par Groq Vision.
 Une correspondance par caractéristiques reste à valider par une personne.
 """
 
