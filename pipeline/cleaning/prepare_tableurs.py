@@ -17,7 +17,7 @@ from openpyxl import load_workbook
 
 ROOT = Path(__file__).resolve().parents[2]
 RAW = ROOT / "data" / "raw" / "01-Tableurs-de-Bruno"
-OUT = ROOT / "data" / "cleaned"
+OUT = ROOT / "data" / "prepared"
 QUOTE_FILE = RAW / "SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
 PLANNING_FILE = RAW / "planning poses 2026.xlsx"
 

@@ -14,9 +14,9 @@ from openpyxl import load_workbook
 
 
 ROOT = Path(__file__).resolve().parents[2]
-FACTURES = ROOT / "data" / "extracted" / "factures_fournisseurs.json"
+FACTURES = ROOT / "data" / "prepared" / "factures_fournisseurs.json"
 CATALOGUE = ROOT / "data" / "raw" / "2-Referentiels-Ateliers-Michel.xlsx"
-SORTIE = ROOT / "data" / "cleaned" / "correspondances_factures_produits.json"
+SORTIE = ROOT / "data" / "prepared" / "correspondances_factures_produits.json"
 
 
 def normaliser(texte):

@@ -11,7 +11,7 @@ from pathlib import Path
 
 
 SOURCE = Path("data/raw/02-Comptabilite/export_compta_2026_cabinet.csv")
-SORTIE = Path("data/extracted/comptabilite.json")
+SORTIE = Path("data/prepared/comptabilite.json")
 COLONNES = [
     "JournalCode", "EcritureDate", "CompteNum", "CompteLib",
     "PieceRef", "EcritureLib", "Debit", "Credit",

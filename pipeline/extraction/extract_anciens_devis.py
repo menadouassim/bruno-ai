@@ -1,4 +1,4 @@
-"""Extraire les PDF de devis dans data/extracted/anciens_devis.json."""
+"""Extraire les PDF de devis dans data/prepared/anciens_devis.json."""
 
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
@@ -10,7 +10,7 @@ import pdfplumber
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 INPUT_DIR = ROOT_DIR / "data" / "raw" / "04-Devis-anciens"
-OUTPUT_DIR = ROOT_DIR / "data" / "extracted"
+OUTPUT_DIR = ROOT_DIR / "data" / "prepared"
 OUTPUT_JSON = OUTPUT_DIR / "anciens_devis.json"
 
 

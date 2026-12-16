@@ -5,7 +5,7 @@ from pathlib import Path
 
 PROJET = Path(__file__).resolve().parents[2]
 DOSSIER_NOTES = PROJET / "data" / "raw" / "05-Notes-de-chantier"
-FICHIER_SORTIE = PROJET / "data" / "extracted" / "notes_chantier.json"
+FICHIER_SORTIE = PROJET / "data" / "prepared" / "notes_chantier.json"
 
 
 def extraire(motif, texte):

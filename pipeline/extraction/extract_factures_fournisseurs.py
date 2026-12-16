@@ -18,7 +18,7 @@ from PIL import Image
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 INPUT_DIR = ROOT_DIR / "data" / "raw" / "03-Factures-fournisseurs-scannees"
-OUTPUT_DIR = ROOT_DIR / "data" / "extracted"
+OUTPUT_DIR = ROOT_DIR / "data" / "prepared"
 OUTPUT_JSON = OUTPUT_DIR / "factures_fournisseurs.json"
 
 
