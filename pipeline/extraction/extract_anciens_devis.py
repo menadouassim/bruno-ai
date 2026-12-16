@@ -1,17 +1,21 @@
-"""Extraire les PDF de data/raw/04-Devis-anciens dans data/extracted/anciens_devis.xlsx."""
+"""Extraire les PDF de devis dans data/extracted/anciens_devis.json."""
 
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
+import json
 import re
 
-import pandas as pd
 import pdfplumber
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 INPUT_DIR = ROOT_DIR / "data" / "raw" / "04-Devis-anciens"
 OUTPUT_DIR = ROOT_DIR / "data" / "extracted"
-OUTPUT_FILE = OUTPUT_DIR / "anciens_devis.xlsx"
+OUTPUT_JSON = OUTPUT_DIR / "anciens_devis.json"
+
+
+def euros_to_cents(value):
+    return int(Decimal(str(value)) * 100) if value is not None else None
 
 
 def extract_text_pdf(pdf_path):
@@ -122,31 +126,26 @@ def main():
         raise ValueError("Numéro de devis présent dans plusieurs PDF")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    df_quotes = pd.DataFrame(all_quotes)
-    df_products = pd.DataFrame(all_products)
-    with pd.ExcelWriter(OUTPUT_FILE, engine="xlsxwriter") as writer:
-        sheet = "Anciens devis"
-        df_quotes.to_excel(writer, sheet_name=sheet, index=False, startrow=1)
-        start_products = len(df_quotes) + 5
-        df_products.to_excel(writer, sheet_name=sheet, index=False, startrow=start_products)
-        workbook = writer.book
-        worksheet = writer.sheets[sheet]
-        title_format = workbook.add_format({"bold": True, "font_size": 14, "font_color": "white", "bg_color": "#17365D"})
-        worksheet.merge_range(0, 0, 0, len(df_quotes.columns) - 1, "Récapitulatif des devis", title_format)
-        worksheet.merge_range(start_products - 1, 0, start_products - 1, 9, "Détail des produits et prestations", title_format)
-        worksheet.set_row(0, 28)
-        worksheet.set_row(start_products - 1, 28)
-        worksheet.set_column("A:A", 20)
-        worksheet.set_column("B:B", 30)
-        worksheet.set_column("C:C", 25)
-        worksheet.set_column("D:D", 20)
-        worksheet.set_column("E:E", 35)
-        worksheet.set_column("F:H", 22)
-        worksheet.set_column("I:I", 35)
-        worksheet.set_column("J:J", 35)
-        worksheet.autofilter(start_products, 0, start_products + len(df_products), len(df_products.columns) - 1)
-        worksheet.freeze_panes(start_products + 1, 0)
-    print(f"{len(df_quotes)} devis et {len(df_products)} lignes exportés : {OUTPUT_FILE}")
+    json_quotes = [{
+        "numero_devis": quote["numero_devis"], "client": quote["client"],
+        "ville": quote["ville"], "total_ht_centimes": euros_to_cents(quote["total_ht"]),
+        "taux_tva_pct": quote["taux_tva"],
+        "montant_tva_centimes": euros_to_cents(quote["montant_tva"]),
+        "total_ttc_centimes": euros_to_cents(quote["total_ttc"]),
+        "attestation_tva": quote["attestation_tva"],
+        "fichier_source": quote["fichier_source"],
+    } for quote in all_quotes]
+    json_lines = [{
+        "numero_devis": line["numero_devis"], "type_ligne": line["type_ligne"],
+        "designation": line["designation"], "quantite": line["quantite"],
+        "prix_unitaire_ht_centimes": euros_to_cents(line["prix_unitaire_ht"]),
+        "montant_ht_centimes": euros_to_cents(line["montant_ht"]),
+        "fichier_source": line["fichier_source"],
+    } for line in all_products]
+    OUTPUT_JSON.write_text(json.dumps({
+        "donnees_fictives": True, "devis": json_quotes, "lignes": json_lines,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(all_quotes)} devis et {len(all_products)} lignes exportés : {OUTPUT_JSON}")
 
 
 if __name__ == "__main__":

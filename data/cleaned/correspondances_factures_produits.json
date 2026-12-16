@@ -1,0 +1,500 @@
+{
+  "source_factures": "data/extracted/factures_fournisseurs.json",
+  "source_catalogue": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+  "bilan": {
+    "a_valider": 11,
+    "ambigu": 4,
+    "sans_correspondance": 4,
+    "fournisseur_a_verifier": 15
+  },
+  "correspondances": [
+    {
+      "numero_facture": "FA4288",
+      "ligne_facture": 1,
+      "reference_facture": "FEN-PVC-2V",
+      "designation_facture": "Fenêtre PVC 2 vantaux",
+      "fournisseur_facture": "KPRO Menuiseries",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "PVC-FEN-CONF-04",
+          "designation": "Fenêtre PVC 2 vantaux profil Elegant ThermoFibra",
+          "fournisseur_catalogue": "Deceuninck",
+          "dimensions_standard": "125 x 120 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 5
+        }
+      ],
+      "source_facture": "scan_DOC_20260156.jpg"
+    },
+    {
+      "numero_facture": "FA4288",
+      "ligne_facture": 2,
+      "reference_facture": "PF-PVC",
+      "designation_facture": "Porte-fenêtre PVC",
+      "fournisseur_facture": "KPRO Menuiseries",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "PVC-PORTE-FEN-05",
+          "designation": "Porte-fenêtre PVC 2 vantaux avec soubassement",
+          "fournisseur_catalogue": "Deceuninck",
+          "dimensions_standard": "215 x 120 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 6
+        }
+      ],
+      "source_facture": "scan_DOC_20260156.jpg"
+    },
+    {
+      "numero_facture": "FA4288",
+      "ligne_facture": 3,
+      "reference_facture": "FEN-BOIS-2V",
+      "designation_facture": "Fenêtre bois 2 vantaux",
+      "fournisseur_facture": "KPRO Menuiseries",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "ambigu",
+      "motif": "Plusieurs produits compatibles ; modèle non précisé sur la facture.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "BOIS-FEN-CHENE-06",
+          "designation": "Fenêtre bois Chêne de France à l'ancienne gueule-de-loup",
+          "fournisseur_catalogue": "Atelier Michel (Fabrication)",
+          "dimensions_standard": "135 x 100 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 7
+        },
+        {
+          "reference": "BOIS-FEN-MELEZE-13",
+          "designation": "Fenêtre bois Mélèze ouvrant 68mm double vitrage gaz argon",
+          "fournisseur_catalogue": "Millet Portes & Fenêtres",
+          "dimensions_standard": "145 x 110 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 13
+        }
+      ],
+      "source_facture": "scan_DOC_20260156.jpg"
+    },
+    {
+      "numero_facture": "FA5369",
+      "ligne_facture": 1,
+      "reference_facture": "FEN-ALU-1V",
+      "designation_facture": "Fenêtre alu 1 vantail",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": false,
+      "reference_catalogue_confirmee": null,
+      "statut": "sans_correspondance",
+      "motif": "Aucun produit compatible dans le référentiel.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue."
+      ],
+      "candidats": [],
+      "source_facture": "scan_DOC_20260452.jpg"
+    },
+    {
+      "numero_facture": "FA5369",
+      "ligne_facture": 2,
+      "reference_facture": "PF-PVC",
+      "designation_facture": "Porte-fenêtre PVC",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "PVC-PORTE-FEN-05",
+          "designation": "Porte-fenêtre PVC 2 vantaux avec soubassement",
+          "fournisseur_catalogue": "Deceuninck",
+          "dimensions_standard": "215 x 120 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 6
+        }
+      ],
+      "source_facture": "scan_DOC_20260452.jpg"
+    },
+    {
+      "numero_facture": "FA5369",
+      "ligne_facture": 3,
+      "reference_facture": "VR-ELEC",
+      "designation_facture": "Volet roulant électrique",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "VR-ELEC-SOMFY-09",
+          "designation": "Volet roulant motorisé radio io caisson bloc-baie",
+          "fournisseur_catalogue": "Somfy / Bubendorff",
+          "dimensions_standard": "215 x 210 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 10
+        }
+      ],
+      "source_facture": "scan_DOC_20260452.jpg"
+    },
+    {
+      "numero_facture": "FA5369",
+      "ligne_facture": 4,
+      "reference_facture": "FEN-BOIS-2V",
+      "designation_facture": "Fenêtre bois 2 vantaux",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "ambigu",
+      "motif": "Plusieurs produits compatibles ; modèle non précisé sur la facture.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "BOIS-FEN-CHENE-06",
+          "designation": "Fenêtre bois Chêne de France à l'ancienne gueule-de-loup",
+          "fournisseur_catalogue": "Atelier Michel (Fabrication)",
+          "dimensions_standard": "135 x 100 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 7
+        },
+        {
+          "reference": "BOIS-FEN-MELEZE-13",
+          "designation": "Fenêtre bois Mélèze ouvrant 68mm double vitrage gaz argon",
+          "fournisseur_catalogue": "Millet Portes & Fenêtres",
+          "dimensions_standard": "145 x 110 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 13
+        }
+      ],
+      "source_facture": "scan_DOC_20260452.jpg"
+    },
+    {
+      "numero_facture": "FA5369",
+      "ligne_facture": 5,
+      "reference_facture": "VB-BOIS",
+      "designation_facture": "Volet battant bois",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": false,
+      "reference_catalogue_confirmee": null,
+      "statut": "sans_correspondance",
+      "motif": "Aucun produit compatible dans le référentiel.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue."
+      ],
+      "candidats": [],
+      "source_facture": "scan_DOC_20260452.jpg"
+    },
+    {
+      "numero_facture": "FA9615",
+      "ligne_facture": 1,
+      "reference_facture": "FEN-BOIS-2V",
+      "designation_facture": "Fenêtre bois 2 vantaux",
+      "fournisseur_facture": "FENETRALU SAS",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "ambigu",
+      "motif": "Plusieurs produits compatibles ; modèle non précisé sur la facture.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "BOIS-FEN-CHENE-06",
+          "designation": "Fenêtre bois Chêne de France à l'ancienne gueule-de-loup",
+          "fournisseur_catalogue": "Atelier Michel (Fabrication)",
+          "dimensions_standard": "135 x 100 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 7
+        },
+        {
+          "reference": "BOIS-FEN-MELEZE-13",
+          "designation": "Fenêtre bois Mélèze ouvrant 68mm double vitrage gaz argon",
+          "fournisseur_catalogue": "Millet Portes & Fenêtres",
+          "dimensions_standard": "145 x 110 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 13
+        }
+      ],
+      "source_facture": "scan_IMG_20260256.jpg"
+    },
+    {
+      "numero_facture": "FA9615",
+      "ligne_facture": 2,
+      "reference_facture": "VB-BOIS",
+      "designation_facture": "Volet battant bois",
+      "fournisseur_facture": "FENETRALU SAS",
+      "fournisseur_a_verifier": false,
+      "reference_catalogue_confirmee": null,
+      "statut": "sans_correspondance",
+      "motif": "Aucun produit compatible dans le référentiel.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue."
+      ],
+      "candidats": [],
+      "source_facture": "scan_IMG_20260256.jpg"
+    },
+    {
+      "numero_facture": "FA9615",
+      "ligne_facture": 3,
+      "reference_facture": "PF-PVC",
+      "designation_facture": "Porte-fenêtre PVC",
+      "fournisseur_facture": "FENETRALU SAS",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "PVC-PORTE-FEN-05",
+          "designation": "Porte-fenêtre PVC 2 vantaux avec soubassement",
+          "fournisseur_catalogue": "Deceuninck",
+          "dimensions_standard": "215 x 120 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 6
+        }
+      ],
+      "source_facture": "scan_IMG_20260256.jpg"
+    },
+    {
+      "numero_facture": "F-1123",
+      "ligne_facture": 1,
+      "reference_facture": "BAIE-ALU-240",
+      "designation_facture": "Baie coulissante alu 240",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine.",
+        "La valeur 240 n'a pas d'unité indiquée sur la facture ; vérifier les dimensions."
+      ],
+      "candidats": [
+        {
+          "reference": "KL-BAIE-ALU-02",
+          "designation": "Baie coulissante 2 vantaux alu à rupture thermique",
+          "fournisseur_catalogue": "K-Line",
+          "dimensions_standard": "215 x 210 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 3
+        }
+      ],
+      "source_facture": "scan_IMG_20260569.jpg"
+    },
+    {
+      "numero_facture": "F-1123",
+      "ligne_facture": 2,
+      "reference_facture": "FEN-BOIS-2V",
+      "designation_facture": "Fenêtre bois 2 vantaux",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "ambigu",
+      "motif": "Plusieurs produits compatibles ; modèle non précisé sur la facture.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "BOIS-FEN-CHENE-06",
+          "designation": "Fenêtre bois Chêne de France à l'ancienne gueule-de-loup",
+          "fournisseur_catalogue": "Atelier Michel (Fabrication)",
+          "dimensions_standard": "135 x 100 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 7
+        },
+        {
+          "reference": "BOIS-FEN-MELEZE-13",
+          "designation": "Fenêtre bois Mélèze ouvrant 68mm double vitrage gaz argon",
+          "fournisseur_catalogue": "Millet Portes & Fenêtres",
+          "dimensions_standard": "145 x 110 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 13
+        }
+      ],
+      "source_facture": "scan_IMG_20260569.jpg"
+    },
+    {
+      "numero_facture": "F-1123",
+      "ligne_facture": 3,
+      "reference_facture": "PF-PVC",
+      "designation_facture": "Porte-fenêtre PVC",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "PVC-PORTE-FEN-05",
+          "designation": "Porte-fenêtre PVC 2 vantaux avec soubassement",
+          "fournisseur_catalogue": "Deceuninck",
+          "dimensions_standard": "215 x 120 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 6
+        }
+      ],
+      "source_facture": "scan_IMG_20260569.jpg"
+    },
+    {
+      "numero_facture": "F-9694",
+      "ligne_facture": 1,
+      "reference_facture": "FEN-PVC-2V",
+      "designation_facture": "Fenêtre PVC 2 vantaux",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "PVC-FEN-CONF-04",
+          "designation": "Fenêtre PVC 2 vantaux profil Elegant ThermoFibra",
+          "fournisseur_catalogue": "Deceuninck",
+          "dimensions_standard": "125 x 120 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 5
+        }
+      ],
+      "source_facture": "scan_Numérisation_20260392.jpg"
+    },
+    {
+      "numero_facture": "F-9694",
+      "ligne_facture": 2,
+      "reference_facture": "BAIE-ALU-240",
+      "designation_facture": "Baie coulissante alu 240",
+      "fournisseur_facture": "MENUIZ'OUEST",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine.",
+        "La valeur 240 n'a pas d'unité indiquée sur la facture ; vérifier les dimensions."
+      ],
+      "candidats": [
+        {
+          "reference": "KL-BAIE-ALU-02",
+          "designation": "Baie coulissante 2 vantaux alu à rupture thermique",
+          "fournisseur_catalogue": "K-Line",
+          "dimensions_standard": "215 x 210 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 3
+        }
+      ],
+      "source_facture": "scan_Numérisation_20260392.jpg"
+    },
+    {
+      "numero_facture": "2026/5758",
+      "ligne_facture": 1,
+      "reference_facture": "FEN-PVC-2V",
+      "designation_facture": "Fenêtre PVC 2 vantaux",
+      "fournisseur_facture": "KPRO Menuiseries",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "PVC-FEN-CONF-04",
+          "designation": "Fenêtre PVC 2 vantaux profil Elegant ThermoFibra",
+          "fournisseur_catalogue": "Deceuninck",
+          "dimensions_standard": "125 x 120 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 5
+        }
+      ],
+      "source_facture": "scan_Numérisation_20260695.jpg"
+    },
+    {
+      "numero_facture": "2026/5758",
+      "ligne_facture": 2,
+      "reference_facture": "PF-PVC",
+      "designation_facture": "Porte-fenêtre PVC",
+      "fournisseur_facture": "KPRO Menuiseries",
+      "fournisseur_a_verifier": true,
+      "reference_catalogue_confirmee": null,
+      "statut": "a_valider",
+      "motif": "Un produit possible, mais modèle et dimensions à vérifier.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue.",
+        "Le fournisseur de la facture diffère de celui du catalogue ; vérifier un éventuel distributeur ou une autre origine."
+      ],
+      "candidats": [
+        {
+          "reference": "PVC-PORTE-FEN-05",
+          "designation": "Porte-fenêtre PVC 2 vantaux avec soubassement",
+          "fournisseur_catalogue": "Deceuninck",
+          "dimensions_standard": "215 x 120 cm",
+          "source_fichier": "data/raw/2-Referentiels-Ateliers-Michel.xlsx",
+          "source_ligne": 6
+        }
+      ],
+      "source_facture": "scan_Numérisation_20260695.jpg"
+    },
+    {
+      "numero_facture": "2026/5758",
+      "ligne_facture": 3,
+      "reference_facture": "VB-BOIS",
+      "designation_facture": "Volet battant bois",
+      "fournisseur_facture": "KPRO Menuiseries",
+      "fournisseur_a_verifier": false,
+      "reference_catalogue_confirmee": null,
+      "statut": "sans_correspondance",
+      "motif": "Aucun produit compatible dans le référentiel.",
+      "points_a_verifier": [
+        "La référence de la facture ne correspond pas à une référence confirmée du catalogue."
+      ],
+      "candidats": [],
+      "source_facture": "scan_Numérisation_20260695.jpg"
+    }
+  ]
+}

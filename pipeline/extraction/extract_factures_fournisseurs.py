@@ -1,4 +1,4 @@
-"""Extraire les six factures JPG scannées par OCR vers un classeur Excel.
+"""Extraire les six factures JPG scannées par OCR vers un fichier JSON.
 
 Prérequis : Tesseract installé et accessible dans le PATH, dépendances de
 requirements.txt. Exécution : python3 pipeline/extraction/extract_factures_fournisseurs.py
@@ -8,18 +8,22 @@ from decimal import Decimal, InvalidOperation
 from pathlib import Path
 from datetime import datetime
 import csv
+import json
 import re
 import subprocess
 import tempfile
 
-import pandas as pd
 from PIL import Image
 
 
 ROOT_DIR = Path(__file__).resolve().parents[2]
 INPUT_DIR = ROOT_DIR / "data" / "raw" / "03-Factures-fournisseurs-scannees"
 OUTPUT_DIR = ROOT_DIR / "data" / "extracted"
-OUTPUT_FILE = OUTPUT_DIR / "factures_fournisseurs.xlsx"
+OUTPUT_JSON = OUTPUT_DIR / "factures_fournisseurs.json"
+
+
+def euros_to_cents(value):
+    return int(Decimal(str(value)) * 100) if value is not None else None
 
 
 def ocr(path, *options):
@@ -158,24 +162,28 @@ def main():
         raise ValueError("Numéro de facture présent dans plusieurs images")
 
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
-    df_invoices, df_items = pd.DataFrame(invoices), pd.DataFrame(items)
-    with pd.ExcelWriter(OUTPUT_FILE, engine="xlsxwriter") as writer:
-        sheet = "Factures fournisseurs"
-        df_invoices.to_excel(writer, sheet_name=sheet, index=False, startrow=1)
-        start_items = len(df_invoices) + 5
-        df_items.to_excel(writer, sheet_name=sheet, index=False, startrow=start_items)
-        workbook = writer.book
-        tab = writer.sheets[sheet]
-        title = workbook.add_format({"bold": True, "font_size": 14, "font_color": "white", "bg_color": "#17365D"})
-        tab.merge_range(0, 0, 0, len(df_invoices.columns) - 1, "Récapitulatif des factures fournisseurs", title)
-        tab.merge_range(start_items - 1, 0, start_items - 1, len(df_items.columns) - 1, "Détail des produits", title)
-        tab.set_column("A:B", 24)
-        tab.set_column("C:C", 42)
-        tab.set_column("D:G", 20)
-        tab.set_column("H:H", 42)
-        tab.autofilter(start_items, 0, start_items + len(df_items), len(df_items.columns) - 1)
-        tab.freeze_panes(start_items + 1, 0)
-    print(f"{len(df_invoices)} factures et {len(df_items)} lignes exportées : {OUTPUT_FILE}")
+    json_invoices = [{
+        "numero_facture": invoice["numero_facture"],
+        "fournisseur": invoice["fournisseur"],
+        "date_facture": invoice["date_facture"],
+        "total_ht_centimes": euros_to_cents(invoice["total_ht"]),
+        "taux_tva_pct": invoice["taux_tva"],
+        "montant_tva_centimes": euros_to_cents(invoice["montant_tva"]),
+        "total_ttc_centimes": euros_to_cents(invoice["total_ttc"]),
+        "fichier_source": invoice["fichier_source"],
+    } for invoice in invoices]
+    json_lines = [{
+        "numero_facture": line["numero_facture"],
+        "reference_produit": line["reference_produit"],
+        "designation": line["designation"], "quantite": line["quantite"],
+        "prix_unitaire_ht_centimes": euros_to_cents(line["prix_unitaire_ht"]),
+        "montant_ligne_ht_calcule_centimes": euros_to_cents(line["montant_ligne_ht_calcule"]),
+        "fichier_source": line["fichier_source"],
+    } for line in items]
+    OUTPUT_JSON.write_text(json.dumps({
+        "donnees_fictives": True, "factures": json_invoices, "lignes": json_lines,
+    }, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"{len(invoices)} factures et {len(items)} lignes exportées : {OUTPUT_JSON}")
 
 
 if __name__ == "__main__":
