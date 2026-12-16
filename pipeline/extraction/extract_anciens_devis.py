@@ -1,229 +1,153 @@
-1
-2
-3
-4
-5
-6
-7
-8
-9
-10
-11
-12
-13
-14
-15
-16
-17
-18
-19
-20
-21
-22
-23
-24
-25
-26
-27
-28
-29
-30
-31
-32
-33
-34
-35
-36
-37
-38
-39
-40
-41
-42
-43
-44
-45
-46
-47
-48
-49
-50
-51
-52
-53
-54
-55
-56
-57
-58
-59
-60
-61
-62
-63
-64
-65
-66
-67
-68
-69
-70
-71
-72
-73
-74
-75
-76
-77
-78
-79
-80
-81
-82
-83
-84
-85
-86
-87
-88
-89
-90
-91
-92
-93
-94
-95
-96
-97
-98
-99
-100
-101
-102
-103
-104
-105
-106
-107
-108
-109
-110
-111
-112
-113
-114
-115
-"""Placer ce script avec les cinq PDF devis_*.pdf.
-Installation : python3 -m pip install pdfplumber XlsxWriter
-Exécution : python3 regrouper_devis.py
-"""
+"""Extraire les PDF de data/raw/04-Devis-anciens dans data/extracted/anciens_devis.xlsx."""
+
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 import re
+
+import pandas as pd
 import pdfplumber
-import xlsxwriter as x
-
-DOSSIER = Path(__file__).resolve().parent
 
 
-def extraire(pdf):
-    """Lire le contenu du devis, sans déduire le client du nom de fichier."""
-    with pdfplumber.open(pdf) as document:
-        texte = document.pages[0].extract_text(layout=True)
-    lignes = [ligne.strip() for ligne in texte.splitlines() if ligne.strip()]
-    numero = next(l for l in lignes if "DEVIS n°" in l).split("n°")[-1].strip()
-    debut = next(i for i, l in enumerate(lignes) if "Client :" in l)
-    client = lignes[debut].split("Client :")[-1].strip()
-    ville = lignes[debut + 1]
-    fin = next(i for i, l in enumerate(lignes) if l.startswith("Total HT"))
-    ht, tva, ttc = [float(l.split()[-1]) for l in lignes[fin:fin+3]]
-    taux = float(lignes[fin+1].split()[1].strip("%")) / 100
-    attestation = "Non fournie" if "NON FOURNIE" in texte else "Non précisée"
-
-    # Les espaces entre la désignation et le prix séparent les deux colonnes.
-    details = []
-    for ligne in lignes[debut+2:fin]:
-        description, prix = re.split(r"\s{2,}", ligne, maxsplit=1)
-        produit = re.fullmatch(r"(\d+) x (.+)", description)
-        quantite = int(produit[1]) if produit else None
-        libelle = produit[2] if produit else description
-        montant = None if prix == "-" else float(prix.replace(" ", "").replace("€", ""))
-        details.append([numero, client, libelle, quantite, None, montant, taux, pdf.name])
-
-    # Contrôler les montants sans modifier les chiffres du PDF.
-    somme = sum(l[5] or 0 for l in details)
-    if round(somme - ht, 2):
-        raise ValueError(f"{pdf.name} : somme des lignes {somme} différente du HT {ht}")
-    notes = []
-    if any(l[5] is None for l in details):
-        notes.append(f"{numero} • Pose sans montant indiqué. La case reste vide.")
-    if round(ht + tva - ttc, 2):
-        notes.append(f"{numero} • TTC du PDF conservé ({ttc:.2f} €). HT + TVA = {ht+tva:.2f} €.")
-    return [numero, client, ville, taux, ht, tva, ttc, attestation], details, notes
+ROOT_DIR = Path(__file__).resolve().parents[2]
+INPUT_DIR = ROOT_DIR / "data" / "raw" / "04-Devis-anciens"
+OUTPUT_DIR = ROOT_DIR / "data" / "extracted"
+OUTPUT_FILE = OUTPUT_DIR / "anciens_devis.xlsx"
 
 
-# Charger et contrôler les cinq devis avant de créer le classeur.
-fichiers = sorted(DOSSIER.glob("devis_*.pdf"), key=lambda p: p.stem.split("_")[-1])
-if len(fichiers) != 5:
-    raise SystemExit(f"{len(fichiers)} devis trouvés. Place les 5 PDF devis_*.pdf avec le script.")
-devis = [extraire(pdf) for pdf in fichiers]
-sortie = DOSSIER / "Devis_regroupes.xlsx"
-if sortie.exists():
-    raise SystemExit(f"Renomme le fichier existant avant de relancer le script : {sortie}")
+def extract_text_pdf(pdf_path):
+    with pdfplumber.open(pdf_path) as pdf:
+        return "\n".join(page.extract_text(layout=True) or "" for page in pdf.pages)
 
-# Mise en forme de la feuille Excel.
-w = x.Workbook(str(sortie), {"strings_to_formulas": False})
-s=w.add_worksheet('Les 5 devis')
-s.hide_gridlines(2)
-s.set_landscape()
-s.set_paper(8)
-s.fit_to_pages(1,1)
-s.set_margins(.25,.25,.3,.3)
-for i,n in enumerate([17,28,30,13,16,17,19,33]):s.set_column(i,i,n)
-def fmt(**kw):return w.add_format(dict(font_name='Calibri',font_size=11,valign='vcenter',font_color='#163449')|kw)
-def bar(r,t,c='#14344D'):
- s.merge_range(r,0,r,7,t,fmt(bg_color=c,font_color='white',bold=True,indent=1,font_size=13))
- s.set_row(r,26)
-def head(r,n):
- s.write_row(r,0,n.split('|'),fmt(bg_color='#107671',font_color='white',bold=True,indent=1))
- s.set_row(r,23)
-bar(0,'Ateliers Michel    /    Récapitulatif des 5 devis')
-head(1,'N° de devis|Client|Commune|Taux TVA|Total HT|TVA|Total TTC|Attestation TVA réduite')
-def row(r,vals,k,types):
- s.set_row(r,20)
- for j,(v,t) in enumerate(zip(vals,types)):
-  opt=dict(bg_color=['#EFF5F8','#FFFFFF'][k%2],bold=j==0,indent=1)
-  if t=='m':opt.update(num_format='#,##0.00" €"')
-  if t=='p':opt.update(num_format='[=0.055]0.0%;0%')
-  if v in ['Non fournie','Pose incluse ?']:opt.update(bg_color='#FFEDC7')
-  f=fmt(**opt)
-  if isinstance(v,tuple):s.write_formula(r,j,v[0],f,v[1])
-  else:s.write(r,j,v,f)
 
-# Premier tableau : une ligne par devis.
-for k, (resume, details, notes) in enumerate(devis):
-    row(2+k, resume, k, "ssspmmms")
+def clean_amount(value):
+    """Convertir euros, espaces et virgules sans perdre les centimes."""
+    if value is None or value.strip() == "-":
+        return None
+    raw = re.sub(r"[\s\u00a0\u202f€]", "", value)
+    if "," in raw and "." in raw:
+        raw = raw.replace(".", "").replace(",", ".")
+    else:
+        raw = raw.replace(",", ".")
+    try:
+        return Decimal(raw).quantize(Decimal("0.01"))
+    except InvalidOperation as exc:
+        raise ValueError(f"Montant illisible : {value!r}") from exc
 
-r = 7
-for _, _, notes in devis:
-    for note in notes:
-        s.merge_range(r, 0, r, 7, note, fmt(bg_color="#FFF4DA", indent=1))
-        s.set_row(r, 20)
-        r += 1
-bar(r, "Détail des produits et de la pose    /    Prix unitaire HT calculé à partir du montant de la ligne")
-head(r+1, "N° de devis|Client|Désignation|Quantité|PU HT|Ligne HT|Taux TVA|Fichier source")
-entete = r+1
-r += 2
 
-# Second tableau : une ligne par produit ou prestation.
-for k, (resume, details, notes) in enumerate(devis):
-    for ligne in details:
-        quantite, montant = ligne[3], ligne[5]
-        if quantite and montant is not None:
-            ligne[4] = (f"=F{r+1}/D{r+1}", montant/quantite)
-        row(r, ligne, k, "sssnmmps")
-        r += 1
-s.autofilter(entete, 0, r-1, 7)
-s.freeze_panes(entete+1, 1)
-s.set_zoom(85)
-w.close()
-print(f"{len(devis)} devis et {r-entete-1} lignes enregistrés dans {sortie}")
+def required_match(pattern, text, field):
+    match = re.search(pattern, text, re.IGNORECASE | re.MULTILINE)
+    if match is None:
+        raise ValueError(f"Champ obligatoire introuvable : {field}")
+    return match
+
+
+def extract_devis(pdf_path):
+    """Lire les données du contenu du PDF ; ne jamais déduire le client du nom du fichier."""
+    text = extract_text_pdf(pdf_path)
+    lines = [line.strip() for line in text.splitlines() if line.strip()]
+    number = required_match(r"\bDEVIS\s+n[°o]\s*([\w/-]+)", text, "numéro de devis").group(1)
+    client_index = next((i for i, line in enumerate(lines) if re.search(r"\bClient\s*:", line, re.I)), None)
+    if client_index is None or client_index + 1 >= len(lines):
+        raise ValueError("Client ou ville introuvable")
+    client = re.split(r"\bClient\s*:", lines[client_index], maxsplit=1, flags=re.I)[1].strip()
+    ville = lines[client_index + 1]
+    total_index = next((i for i, line in enumerate(lines) if re.match(r"Total\s+HT\b", line, re.I)), None)
+    if total_index is None:
+        raise ValueError("Total HT introuvable")
+
+    total_ht = clean_amount(required_match(r"^Total\s+HT\s+([\d., ]+)\s*€?$", lines[total_index], "total HT").group(1))
+    vat_line = next((line for line in lines[total_index + 1:] if line.upper().startswith("TVA ")), "")
+    vat = required_match(r"^TVA\s+([\d.,]+)\s*%\s+([\d., ]+)\s*€?$", vat_line, "TVA")
+    rate = Decimal(vat.group(1).replace(",", "."))
+    vat_amount = clean_amount(vat.group(2))
+    ttc_line = next((line for line in lines[total_index + 1:] if line.upper().startswith("TTC ")), "")
+    total_ttc = clean_amount(required_match(r"^TTC\s+([\d., ]+)\s*€?$", ttc_line, "total TTC").group(1))
+    attestation = "Non fournie" if "NON FOURNIE" in text.upper() else "Non précisée"
+
+    products = []
+    for line in lines[client_index + 2:total_index]:
+        # Le prix est isolé de la désignation par au moins deux espaces.
+        match = re.fullmatch(r"(.+?)\s{2,}([\d.,\s]+\s*€|-)", line)
+        if match is None:
+            raise ValueError(f"Ligne de détail non reconnue : {line!r}")
+        label, raw_amount = match.groups()
+        amount = clean_amount(raw_amount)
+        product = re.fullmatch(r"(\d+)\s*x\s+(.+)", label, re.I)
+        if product:
+            qty = int(product.group(1))
+            if qty == 0:
+                raise ValueError(f"Quantité nulle : {line!r}")
+            designation, kind = product.group(2).strip(), "Produit"
+            unit_price = (amount / qty).quantize(Decimal("0.01")) if amount is not None else None
+        elif label.lower().startswith("pose"):
+            qty, unit_price = None, None
+            designation, kind = label.strip(), "Prestation"
+        else:
+            raise ValueError(f"Type de ligne non reconnu : {line!r}")
+        products.append({
+            "numero_devis": number, "client": client, "ville": ville,
+            "type_ligne": kind, "designation": designation, "quantite": qty,
+            "prix_unitaire_ht": float(unit_price) if unit_price is not None else None,
+            "montant_ht": float(amount) if amount is not None else None,
+            "taux_tva": float(rate), "fichier_source": pdf_path.name,
+        })
+
+    quote = {
+        "numero_devis": number, "client": client, "ville": ville,
+        "total_ht": float(total_ht), "taux_tva": float(rate),
+        "montant_tva": float(vat_amount), "total_ttc": float(total_ttc),
+        "attestation_tva": attestation, "fichier_source": pdf_path.name,
+    }
+    return quote, products
+
+
+def main():
+    if not INPUT_DIR.is_dir():
+        raise FileNotFoundError(f"Dossier source introuvable : {INPUT_DIR}")
+    pdf_files = sorted(INPUT_DIR.glob("*.pdf"))
+    if not pdf_files:
+        raise FileNotFoundError(f"Aucun PDF dans {INPUT_DIR}")
+
+    all_quotes, all_products = [], []
+    for path in pdf_files:
+        try:
+            quote, products = extract_devis(path)
+        except Exception as exc:
+            raise ValueError(f"Erreur dans {path.name} : {exc}") from exc
+        all_quotes.append(quote)
+        all_products.extend(products)
+        print(f"{path.name} : {quote['numero_devis']}, {len(products)} lignes")
+    ids = [quote["numero_devis"] for quote in all_quotes]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Numéro de devis présent dans plusieurs PDF")
+
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    df_quotes = pd.DataFrame(all_quotes)
+    df_products = pd.DataFrame(all_products)
+    with pd.ExcelWriter(OUTPUT_FILE, engine="xlsxwriter") as writer:
+        sheet = "Anciens devis"
+        df_quotes.to_excel(writer, sheet_name=sheet, index=False, startrow=1)
+        start_products = len(df_quotes) + 5
+        df_products.to_excel(writer, sheet_name=sheet, index=False, startrow=start_products)
+        workbook = writer.book
+        worksheet = writer.sheets[sheet]
+        title_format = workbook.add_format({"bold": True, "font_size": 14, "font_color": "white", "bg_color": "#17365D"})
+        worksheet.merge_range(0, 0, 0, len(df_quotes.columns) - 1, "Récapitulatif des devis", title_format)
+        worksheet.merge_range(start_products - 1, 0, start_products - 1, 9, "Détail des produits et prestations", title_format)
+        worksheet.set_row(0, 28)
+        worksheet.set_row(start_products - 1, 28)
+        worksheet.set_column("A:A", 20)
+        worksheet.set_column("B:B", 30)
+        worksheet.set_column("C:C", 25)
+        worksheet.set_column("D:D", 20)
+        worksheet.set_column("E:E", 35)
+        worksheet.set_column("F:H", 22)
+        worksheet.set_column("I:I", 35)
+        worksheet.set_column("J:J", 35)
+        worksheet.autofilter(start_products, 0, start_products + len(df_products), len(df_products.columns) - 1)
+        worksheet.freeze_panes(start_products + 1, 0)
+    print(f"{len(df_quotes)} devis et {len(df_products)} lignes exportés : {OUTPUT_FILE}")
+
+
+if __name__ == "__main__":
+    main()
