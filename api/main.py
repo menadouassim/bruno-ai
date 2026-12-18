@@ -14,6 +14,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.ask import DemandeQuestion, repondre
@@ -27,6 +28,16 @@ PREPARED_DIR = ROOT / "data" / "prepared"
 REFERENTIAL_PATH = ROOT / "data" / "raw" / "2-Referentiels-Ateliers-Michel.xlsx"
 
 app = FastAPI(title="Ateliers Michel -- API copilote", version="0.1.0")
+
+# The admin dashboard (web/, a separate Next.js dev server) calls this API
+# from a different origin -- allow the local dev origins only; a real deploy
+# should replace this with the actual deployed frontend's origin.
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 _state = {"graph": None, "simulateur": None}
 
@@ -47,6 +58,42 @@ def _get_simulateur():
 @app.exception_handler(HTTPException)
 async def json_http_exception_handler(request, exc):
     return JSONResponse(status_code=exc.status_code, content={"erreur": exc.detail})
+
+
+def _first_present(data, *field_names):
+    for field in field_names:
+        value = data.get(field)
+        if value is not None:
+            return value
+    return None
+
+
+@app.get("/devis")
+def list_devis():
+    """Every devis known to the graph, summarized for a list view (the admin
+    dashboard's /admin/devis page) -- full detail stays at GET /devis/{id}.
+
+    Devis nodes come from two sources with different field names
+    (devis_2026.json: amount_cents/vat_rate_pct/status/date;
+    anciens_devis.json: total_ttc_centimes/taux_tva_pct, no status or date at
+    all -- it's historical). Checking both names avoids silently blanking out
+    every older devis instead of just the fields it genuinely doesn't have."""
+    graph = _get_graph()
+    devis = []
+    for node in graph.nodes.values():
+        if node.type != "Devis":
+            continue
+        data = node.data
+        devis.append({
+            "id": node.id.split(":", 1)[1],
+            "client": node.label,
+            "date": data.get("date"),
+            "montant_cents": _first_present(data, "amount_cents", "total_ttc_centimes"),
+            "taux_tva_pct": _first_present(data, "vat_rate_pct", "taux_tva_pct"),
+            "statut": data.get("status"),
+        })
+    devis.sort(key=lambda d: d["date"] or "", reverse=True)
+    return {"devis": devis, "total": len(devis)}
 
 
 @app.get("/devis/{devis_id}")

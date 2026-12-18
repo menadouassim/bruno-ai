@@ -35,6 +35,22 @@ def test_get_unknown_devis_returns_json_error_not_crash():
     assert "erreur" in response.json()
 
 
+def test_list_devis_includes_both_source_schemas():
+    """devis_2026.json (amount_cents/vat_rate_pct/status) and anciens_devis.json
+    (total_ttc_centimes/taux_tva_pct, no status) must both show a real amount
+    and taux_tva_pct -- not silently blank just because the field name differs."""
+    response = client.get("/devis")
+    assert response.status_code == 200
+    body = response.json()
+    by_id = {d["id"]: d for d in body["devis"]}
+    assert body["total"] == len(body["devis"]) > 0
+    assert by_id["D2026-001"]["montant_cents"] == 792000
+    assert by_id["D2026-001"]["taux_tva_pct"] == 5.5
+    old_devis = next(d for d in body["devis"] if d["id"].startswith("D2026-09"))
+    assert old_devis["montant_cents"] is not None
+    assert old_devis["taux_tva_pct"] is not None
+
+
 def test_devis_graph_exposes_links_with_sources():
     response = client.get("/devis/D2026-001/graph")
     assert response.status_code == 200
