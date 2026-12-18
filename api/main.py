@@ -18,10 +18,15 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from api.ask import DemandeQuestion, repondre
+from api.client_links import (
+    accepted_at, devis_id_for_token, is_accepted, record_acceptance,
+    token_for_devis, using_insecure_dev_secret,
+)
 from api.graph import build_graph
 from api.models import DecisionPreDevis, DemandePrix, LigneDevisDemande
 from api.pricing import LigneDemandee, SimulateurPrix
 from api.referential import load_referential
+from api.stats import compute_stats
 
 ROOT = Path(__file__).resolve().parents[1]
 PREPARED_DIR = ROOT / "data" / "prepared"
@@ -88,13 +93,18 @@ def list_devis():
         if node.type != "Devis":
             continue
         data = node.data
+        devis_num = node.id.split(":", 1)[1]
         devis.append({
-            "id": node.id.split(":", 1)[1],
+            "id": devis_num,
             "client": node.label,
             "date": data.get("date"),
             "montant_cents": _first_present(data, "amount_cents", "total_ttc_centimes"),
             "taux_tva_pct": _first_present(data, "vat_rate_pct", "taux_tva_pct"),
             "statut": data.get("status"),
+            # Admin-only visibility of the client's own share-link token, so
+            # Bruno can copy/send it -- never computed or shown anywhere a
+            # client-facing route would expose it to anyone else.
+            "client_link_token": token_for_devis(devis_num),
         })
     devis.sort(key=lambda d: d["date"] or "", reverse=True)
     return {"devis": devis, "total": len(devis)}
@@ -107,7 +117,10 @@ def get_devis(devis_id: str):
     node = graph.node(f"devis:{devis_id}")
     if node is None:
         raise HTTPException(status_code=404, detail=f"Devis '{devis_id}' introuvable")
-    return {"id": devis_id, "type": node.type, "data": node.data, "source": node.source_file}
+    return {
+        "id": devis_id, "type": node.type, "data": node.data, "source": node.source_file,
+        "client_link_token": token_for_devis(devis_id),
+    }
 
 
 def _lien_dict(edge, other, via=None):
@@ -123,24 +136,21 @@ def _lien_dict(edge, other, via=None):
     return lien
 
 
-@app.get("/devis/{devis_id}/graph")
-def get_devis_graph(devis_id: str):
-    """Everything linked to this devis, and the source of each link --
-    the API-02 acceptance criterion, exposed over HTTP.
+def _devis_liens(graph, devis_id):
+    """Shared by the admin and client-facing graph routes: everything linked
+    to this devis, and the source of each link -- the API-02 acceptance
+    criterion.
 
     A devis's own edges never include SOUMIS_A_LA_REGLE -- that edge sits one
     hop further out, from the *product* to its TVA/RGE rule, not from the
-    devis itself. Without expanding that second hop here, this route could
-    show *which product* a devis probably contains but never *why a given
-    TVA rate applies* -- the actual point of this whole feature. So for
-    every ProduitCatalogue this devis links to, its own SOUMIS_A_LA_REGLE
-    edge(s) are included too, tagged with "via" naming the product they
-    came through -- confidence and source stay the edge's own, nothing is
+    devis itself. Without expanding that second hop here, this could show
+    *which product* a devis probably contains but never *why a given TVA
+    rate applies* -- the actual point of this whole feature. So for every
+    ProduitCatalogue this devis links to, its own SOUMIS_A_LA_REGLE edge(s)
+    are included too, tagged with "via" naming the product they came
+    through -- confidence and source stay the edge's own, nothing is
     upgraded just because it's a second hop."""
-    graph = _get_graph()
     node_id = f"devis:{devis_id}"
-    if graph.node(node_id) is None:
-        raise HTTPException(status_code=404, detail=f"Devis '{devis_id}' introuvable")
     liens = []
     for link in graph.links_for(node_id):
         edge, other = link["edge"], link["other_node"]
@@ -150,7 +160,100 @@ def get_devis_graph(devis_id: str):
                 sub_edge, sub_other = sub_link["edge"], sub_link["other_node"]
                 if sub_edge.relation == "SOUMIS_A_LA_REGLE":
                     liens.append(_lien_dict(sub_edge, sub_other, via=other))
-    return {"devis_id": devis_id, "liens": liens}
+    return liens
+
+
+@app.get("/devis/{devis_id}/graph")
+def get_devis_graph(devis_id: str):
+    graph = _get_graph()
+    if graph.node(f"devis:{devis_id}") is None:
+        raise HTTPException(status_code=404, detail=f"Devis '{devis_id}' introuvable")
+    return {"devis_id": devis_id, "liens": _devis_liens(graph, devis_id)}
+
+
+# Allowlist, not a blocklist: a public-facing route should only ever expose
+# a field someone deliberately decided is safe for the client to see, so a
+# new internal field added later (another commercial note, another QA flag)
+# is excluded by default instead of silently leaking. Union of both devis
+# source schemas' genuinely client-relevant fields.
+CLIENT_SAFE_DEVIS_FIELDS = (
+    "date", "city", "ville", "description", "amount_cents", "total_ht_centimes",
+    "montant_tva_centimes", "total_ttc_centimes", "vat_rate_pct", "taux_tva_pct",
+    "status", "attestation_tva",
+)
+
+
+def _client_safe_devis_data(data):
+    return {field: data[field] for field in CLIENT_SAFE_DEVIS_FIELDS if field in data}
+
+
+@app.get("/client/devis/{token}")
+def get_devis_pour_client(token: str):
+    """The client-facing view of their own devis, reached only by its
+    opaque token (see api/client_links.py) -- never by the real devis id.
+    Same "why" links as the admin route (_devis_liens), plus the client's
+    own factures (reachable via the shared Client node's own edges) and
+    whether they've already accepted via /client/devis/{token}/accepter.
+
+    Returns the exact same generic 404 whether the token is malformed or
+    simply unknown -- never distinguishing the two, so this can't be used to
+    probe for which tokens exist."""
+    graph = _get_graph()
+    devis_id = devis_id_for_token(graph, token)
+    if devis_id is None:
+        raise HTTPException(status_code=404, detail="Lien invalide ou introuvable")
+    node = graph.node(f"devis:{devis_id}")
+    liens = _devis_liens(graph, devis_id)
+    factures = []
+    for lien in liens:
+        element = lien.get("element_lie")
+        if element and element["type"] == "Client":
+            for sub_link in graph.links_for(element["id"]):
+                sub_other = sub_link["other_node"]
+                if sub_link["edge"].relation == "CONCERNE_PROBABLEMENT" and sub_other and sub_other.type == "Facture":
+                    sub_data = sub_other.data if isinstance(sub_other.data, dict) else {}
+                    factures.append({
+                        "label": sub_other.label,
+                        "montant_cents": _first_present(sub_data, "credit_centimes", "total_ttc_centimes"),
+                        "date": _first_present(sub_data, "date_ecriture", "date_facture"),
+                    })
+    return {
+        "devis_id": devis_id,
+        "data": _client_safe_devis_data(node.data),
+        "liens": liens,
+        "factures": factures,
+        "deja_accepte": is_accepted(devis_id),
+        "accepte_le": accepted_at(devis_id),
+    }
+
+
+@app.post("/client/devis/{token}/accepter")
+def accepter_devis_pour_client(token: str):
+    """Records acceptance (see api/client_links.record_acceptance -- the one
+    genuinely persistent write in this whole project). Idempotent: accepting
+    an already-accepted devis just returns the original timestamp."""
+    graph = _get_graph()
+    devis_id = devis_id_for_token(graph, token)
+    if devis_id is None:
+        raise HTTPException(status_code=404, detail="Lien invalide ou introuvable")
+    horodatage = record_acceptance(devis_id)
+    return {"devis_id": devis_id, "accepte_le": horodatage}
+
+
+@app.get("/admin/stats")
+def get_admin_stats():
+    """Dashboard overview numbers for the admin home page -- real
+    computation over the graph (api/stats.py), never a model's guess, same
+    principle as api/ask.py's aggregate handlers (which these numbers
+    mirror, just as raw JSON instead of chat prose)."""
+    graph = _get_graph()
+    stats = compute_stats(graph)
+    stats["avertissement_securite"] = (
+        "CLIENT_LINK_SECRET n'est pas défini : les liens clients utilisent "
+        "un secret de développement non sécurisé, visible dans le code source."
+        if using_insecure_dev_secret() else None
+    )
+    return stats
 
 
 @app.get("/factures")

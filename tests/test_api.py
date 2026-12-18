@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.ask as ask_module
+from api.client_links import ACCEPTATIONS_PATH
 from api.main import app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -13,6 +14,19 @@ pytestmark = pytest.mark.skipif(
 )
 
 client = TestClient(app)
+
+
+@pytest.fixture(autouse=True)
+def _clean_acceptations_state():
+    """Every /client/.../accepter test writes real (gitignored) state to
+    disk -- never leave that lying around for a later test run or a human
+    opening the dashboard fresh to be confused by."""
+    before = ACCEPTATIONS_PATH.read_text() if ACCEPTATIONS_PATH.exists() else None
+    yield
+    if before is None:
+        ACCEPTATIONS_PATH.unlink(missing_ok=True)
+    else:
+        ACCEPTATIONS_PATH.write_text(before)
 
 
 def test_openapi_schema_loads():
@@ -299,3 +313,78 @@ def test_ask_llm_failure_is_a_json_error_not_a_crash(monkeypatch):
     response = client.post("/ask", json={"question": "Que sait-on sur Mme Pasquier ?"})
     assert response.status_code == 502
     assert "erreur" in response.json()
+
+
+def _client_token_for(devis_id):
+    response = client.get(f"/devis/{devis_id}")
+    return response.json()["client_link_token"]
+
+
+def test_devis_responses_expose_a_stable_client_link_token():
+    response = client.get("/devis/D2026-001")
+    token_a = response.json()["client_link_token"]
+    token_b = client.get("/devis/D2026-001").json()["client_link_token"]
+    assert token_a == token_b  # deterministic across calls, not stored/random
+    assert len(token_a) == 16
+    # Same id shown in the admin list view too, for Bruno to copy from there.
+    list_body = client.get("/devis").json()
+    listed = next(d for d in list_body["devis"] if d["id"] == "D2026-001")
+    assert listed["client_link_token"] == token_a
+
+
+def test_client_devis_view_only_exposes_safe_fields():
+    """The client-facing route must never leak internal commercial-tracking
+    fields (client_key, raw_status, follow_up, note, issues, source_file) --
+    an allowlist, not a blocklist, so a new internal field added later is
+    excluded by default."""
+    token = _client_token_for("D2026-001")
+    response = client.get(f"/client/devis/{token}")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["devis_id"] == "D2026-001"
+    leaked_fields = {"client_key", "raw_status", "follow_up", "note", "issues", "source_file", "raw_id"}
+    assert leaked_fields.isdisjoint(body["data"].keys())
+    assert body["data"]["amount_cents"] == 792000
+    assert any(l["relation"] == "SOUMIS_A_LA_REGLE" for l in body["liens"])  # the "why", same as admin
+    assert body["deja_accepte"] is False
+    assert body["accepte_le"] is None
+
+
+def test_client_devis_view_with_bad_token_is_a_generic_404():
+    response = client.get("/client/devis/0000000000000000")
+    assert response.status_code == 404
+    assert response.json()["erreur"] == "Lien invalide ou introuvable"
+
+
+def test_client_devis_accept_is_idempotent():
+    token = _client_token_for("D2026-001")
+    first = client.post(f"/client/devis/{token}/accepter")
+    assert first.status_code == 200
+    horodatage = first.json()["accepte_le"]
+
+    second = client.post(f"/client/devis/{token}/accepter")
+    assert second.json()["accepte_le"] == horodatage  # not overwritten
+
+    view = client.get(f"/client/devis/{token}").json()
+    assert view["deja_accepte"] is True
+    assert view["accepte_le"] == horodatage
+
+
+def test_client_devis_accept_with_bad_token_is_a_generic_404():
+    response = client.post("/client/devis/0000000000000000/accepter")
+    assert response.status_code == 404
+
+
+def test_admin_stats_numbers_match_independently_known_values():
+    """These exact numbers were independently re-derived and reviewed
+    several times earlier for the /ask aggregate-query feature -- this
+    route must report the same real values, not a different computation
+    that happens to look plausible."""
+    response = client.get("/admin/stats")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["nombre_clients"] == 12
+    assert body["devis_signes"] == 21
+    assert body["devis_plus_cher"]["id"] == "DV31"
+    assert body["facture_plus_grosse"]["piece_ref"] == "F2026-090"
+    assert body["client_paie_plus"]["confiance"] == "a_verifier"
