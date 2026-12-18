@@ -1,0 +1,793 @@
+{
+  "ef2c80fb1380deac248aedf277d43525cb7ccadf587ef50749341b42ee047c37": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée en aluminium du catalogue"
+    },
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucune fenêtre alu à 1 vantail dans le catalogue"
+    }
+  ],
+  "4092fdf0d7609a8a03e6354fad2530afa7fbe8eccbe76ea5d0f7c8ba5d22d0b0": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspondance exacte avec porte d'entrée alu du catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Pas de volet battant bois dans le catalogue (seuls volets roulants)"
+    }
+  ],
+  "c2bb177535b2e0617327ace02756011fcf700346f9c76fdb4345acc540dd5314": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Aucun produit du catalogue ne correspond à une fenêtre bois à 2 vantaux"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée monobloc alu du catalogue"
+    },
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à la fenêtre PVC à 2 vantaux du catalogue"
+    }
+  ],
+  "fd2127b6fcead0aa10bcdbc48d700f6d790f8e152c6d66dccdc4be33c2c9b81a": [
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond à le volet roulant motorisé électrique du catalogue"
+    },
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucun produit fenêtre alu à 1 vantail dans le catalogue"
+    },
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue, description proche"
+    }
+  ],
+  "3985ddfe5cfb883ccb416e669a812a54e48742d9f65fdfdc6b0fc18b728b492a": [
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)"
+    }
+  ],
+  "adf04054e66df32858ed77cd64e8b9968a8fb31c457d65606bfd5af16cd062bd": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la catégorie Baies Vitrées – Baie coulissante alu (le catalogue ne précise pas la dimension, mais le type correspond)."
+    },
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des fenêtres alu à 2 vantaux, aucune fenêtre alu à 1 vantail."
+    }
+  ],
+  "45f82b7da1c740c3833ad14b1a914cf6360396f6d1bdee5919b0d66a2786e025": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Pas de volet battant bois dans le catalogue"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond au volet roulant motorisé électrique du catalogue"
+    }
+  ],
+  "9a65f7e29f9682bf6de8d93e118a5749495f31eb293c3462fef968a5b84120b9": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée monobloc alu du catalogue"
+    }
+  ],
+  "2065a97ca866240581788cd9306f5de53fd0b48669b94f419f4e110dd1eb9b19": [
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspondance exacte du libellé du catalogue"
+    }
+  ],
+  "67f9e227b8cf57d3b0029a66187bbfb68dfa29f7bd97b4c806250a72081479c2": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)"
+    }
+  ],
+  "54c879edf45de216ebfea79a850c3efa8e9ddbea76fa7c8daada89eb4e13a765": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Aucun produit bois à 2 vantaux dans le catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des volets roulants, pas de volets battants"
+    }
+  ],
+  "a332aadbd7375898897beb6b9b7bdbd5ffb73443ea9d952ead3167c62668f877": [
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucun produit alu à 1 vantail dans le catalogue"
+    },
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à Fenêtre PVC 2 vantaux profil Elegant ThermoFibra"
+    }
+  ],
+  "8618da392dcfa29343b9ae0cf7b3d89ba630f9e98d58cfbfaa7ecff4545e1650": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspondance exacte avec la porte d'entrée en aluminium du catalogue"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspondance exacte avec la porte-fenêtre PVC du catalogue"
+    }
+  ],
+  "392eb57d101adf65f78264857d69fa03e4869355fa94d9e681263e0101bcb2a6": [
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue"
+    }
+  ],
+  "59d7c92df588bf4d37945b0b36bbffc5d9527c1d626cecd173e6e24667446c35": [
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspondance exacte du catalogue"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Volet roulant motorisé, correspond au produit électrique du catalogue"
+    }
+  ],
+  "d6242c76f5db882713b25dbc5a81b6df45bdea129140454f064079233e727d06": [
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la porte‑fenêtre PVC du catalogue"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée en aluminium du catalogue"
+    },
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante aluminium du catalogue (largeur non précisée)"
+    }
+  ],
+  "dcd2a9c76851d88d723d36a144e4ecbd2329402d1486a85f8f53d862b779b888": [
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspondance exacte avec la référence PVC-FEN-CONF-04"
+    },
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Description trop générique, plusieurs références bois (CHENE, MELÉZE) disponibles -> ambiguïté"
+    }
+  ],
+  "64bd649ce8c011b81d995e27f6077254a9e47620fb83acd04d87fdd8ebe4ecc9": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Libellé 'Baie coulissante alu' correspond à l'article catalogue KL-BAIE-ALU-02"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Libellé 'Porte-fenêtre PVC' correspond à l'article catalogue PVC-PORTE-FEN-05"
+    }
+  ],
+  "c884eedfff706cdee8eb60e4cd7bc761d611c1ff646e5bab69aea11aa91b23fd": [
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond à le volet roulant motorisé électrique du catalogue"
+    },
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue"
+    }
+  ],
+  "f2fe82c2dedb9f2a9df688b08a1522afc391af42bc7d527bac86973119cd4d42": [
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à la fenêtre PVC 2 vantaux du catalogue"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond à le volet roulant motorisé électrique du catalogue"
+    }
+  ],
+  "6753a7737f51a596856bf2088a4dc2e01267d1d97f3e2507b738d54a9d2574f4": [
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Produit non présent dans le catalogue (volet battant bois absent)"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond au volet roulant motorisé électrique du catalogue"
+    }
+  ],
+  "2d71bdbfa6ca382de8a300b287c924c6e58fdeb106ee01e8579d5b28e94fd8e4": [
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond à le volet roulant motorisé du catalogue"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la porte-fenêtre PVC du catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Aucun volet battant bois dans le catalogue"
+    }
+  ],
+  "224b014bd098e5ca0353034a4fba19d975eb3d022c5297e58c02b9dddeec12c8": [
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspondance exacte avec la fenêtre PVC 2 vantaux du catalogue"
+    }
+  ],
+  "fef45f0cf26ee7f4cf2cdc2a1f2a0ea0857197412a6cd62967e8bf9ff910b62f": [
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois"
+    },
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": "BOIS-FEN-CHENE-06",
+      "raison": "Correspond à une fenêtre bois du catalogue (BOIS-FEN-CHENE-06); le nombre de vantaux n'est pas précisé mais le type correspond"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée en aluminium du catalogue"
+    }
+  ],
+  "49de92bb0a9761e47de16fc9c40be2ce52f1a20a18578533bedd8e4d6dca9c0d": [
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond à le volet roulant motorisé du catalogue"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée en aluminium du catalogue"
+    }
+  ],
+  "ba1a4743b588b81a23f54db1bdcba4d1f790f1f0a38cac02266ea2a48237375c": [
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à la fenêtre PVC 2 vantaux du catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Aucun volet battant bois dans le catalogue"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée alu du catalogue"
+    }
+  ],
+  "b300d475e52bdb07d4a6bebdf99ef8e61cf6041baaea0d85b28caa10bb847973": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la Baie coulissante alu du catalogue (KL-BAIE-ALU-02)"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée alu du catalogue (KL-PORTE-ALU-03)"
+    }
+  ],
+  "b7df1f0f93beed95c486a9b63dcf9a49e9516dbe9bad85dbe3a975083a7b551c": [
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Produit non présent dans le catalogue (seuls volets roulants sont listés)"
+    },
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)"
+    }
+  ],
+  "d76f0fb4f06b1c56f3d04c0f46a98d2871ed2fe440c11e8a60fd365d669326be": [
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucun produit de fenêtre alu à 1 vantail dans le catalogue"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée monobloc alu du catalogue"
+    }
+  ],
+  "ed04e7f891e199149a2306df1d6224021ae9f67b301e830572c1fa939b75438b": [
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la référence PVC-PORTE-FEN-05 (porte-fenêtre PVC 2 vantaux)"
+    },
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à la référence PVC-FEN-CONF-04 (fenêtre PVC 2 vantaux)"
+    }
+  ],
+  "03dce485abdfa06f7035b358b8e21d05dbb20106159a15fa316ca5e83246a465": [
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois n'est présent."
+    }
+  ],
+  "5232ec6beea6186fdb52f2b0b64d3f8f8b0eb6bf6a98c599c07645f4c34ba169": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée en aluminium du catalogue"
+    }
+  ],
+  "5ebf904b5735e8b73c79ba4fff0a0c7ac8d9b8614d41f01693fb0be40257a145": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée en aluminium du catalogue"
+    }
+  ],
+  "dc3b78f8747d51c45fe4ff326170f5519e36753279b2ef67179e027531d90543": [
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la porte-fenêtre PVC du catalogue"
+    },
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond au volet roulant électrique du catalogue"
+    }
+  ],
+  "07bac6190428cdc3aae61453c8071b17a6536e8c275361304c0bb6be9ce2626f": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à une baie coulissante en aluminium du catalogue"
+    },
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucun produit alu à 1 vantail dans le catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des volets roulants, pas de volet battant bois"
+    }
+  ],
+  "700e151a450c8436a2e8b45d34e566ec785d5d68c3f2c11ebc5cdad7be35519c": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspondance exacte avec porte d'entrée alu du catalogue"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspondance avec volet roulant motorisé (électrique) du catalogue"
+    },
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucun produit alu à 1 vantail n'est présent dans le catalogue"
+    }
+  ],
+  "b39dbc509069cbb1a8223e9e042f4ba8de7e2a285dd9eed3015515eb4662f132": [
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Catalogue only contains volets roulants, no volet battant bois"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Corresponds to PVC porte-fenêtre 2 vantaux in catalogue"
+    },
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": "BOIS-FEN-CHENE-06",
+      "raison": "Corresponds to wood window entry in catalogue (BOIS-FEN-CHENE-06)"
+    }
+  ],
+  "d1f3d98fbb02c276f2d2008ef63e7c68080b0adab2a6c51b9f0aa206025de1fb": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Aucun produit bois avec 2 vantaux spécifié dans le catalogue"
+    },
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)"
+    }
+  ],
+  "ca9afe495de8c971d73ab8c48461df25d3c87cdfb48a35c9c706c5695d0b809f": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose pas de fenêtre bois à 2 vantaux"
+    }
+  ],
+  "b5c10adce6745b010b9eeb85da3bcc9ec01175e8b65c22e0ad50041b0d5bc4fd": [
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond à le volet roulant motorisé du catalogue"
+    }
+  ],
+  "072bb3f545150be92497506d5b117c8800c2830c59db47f74bc444c14750c2b4": [
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspondance exacte avec le produit porte-fenêtre PVC du catalogue"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspondance exacte avec le produit porte d'entrée alu du catalogue"
+    }
+  ],
+  "3f98ebd18efd22a4c64b14ec5a8d5fa1471c08ca8bfdffe88cde2dc50c5941ab": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Pas de fenêtre bois à 2 vantaux dans le catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des volets roulants, pas de volet battant bois"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspondance avec porte d'entrée alu du catalogue"
+    }
+  ],
+  "92a846890fb2e21f10041e34d4fcfade9f90abfd0f0c4f3bdd3950e51e65c219": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée monobloc alu du catalogue"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la porte-fenêtre PVC du catalogue"
+    },
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue"
+    }
+  ],
+  "1022b9ccabda071df4f707e6b78296a11395d9c379f58a57cc419a9f8962fd27": [
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspondance exacte avec la fenêtre PVC 2 vantaux du catalogue"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspondance avec la porte d'entrée monobloc alu du catalogue"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspondance avec le volet roulant motorisé (électrique) du catalogue"
+    }
+  ],
+  "bb1b8a53c3467e2bb4c1a562f695ec894e2c676580d0fd94cce1e15874e4b165": [
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Pas de volet battant dans le catalogue, seuls des volets roulants sont listés"
+    },
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Aucune fenêtre bois avec 2 vantaux n'est présente dans le catalogue"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond à le volet roulant motorisé (électrique) du catalogue"
+    }
+  ],
+  "b0cde6abc3e415c7031f5902a358cd6b35736aca9e83ba6fb0569cc77f230162": [
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des volets roulants, pas de volet battant bois"
+    }
+  ],
+  "345f7aed961a9810bcf9290aa6fad901a88fb1b470dea0d3d7495250a3896d85": [
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucun produit fenetre alu 1 vantail dans le catalogue"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la porte-fenêtre PVC du catalogue"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée alu du catalogue"
+    }
+  ],
+  "93c9cb64b694fbffb1b384c2c96792ef337e2d26c36a67c13f487fb18dc7e83f": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante 2 vantaux alu du catalogue"
+    },
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à la fenêtre PVC 2 vantaux du catalogue"
+    }
+  ],
+  "3fe44df5c7b561d987c0c42c29b3223511f24508697ebc003561c86cb7cede3e": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Aucun produit bois à 2 vantaux dans le catalogue"
+    },
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucun produit alu à 1 vantail de type fenêtre dans le catalogue"
+    }
+  ],
+  "7589a8478736e3f705811de4de235e014fbfaadd8e35d58fdce5329c0dea1d1f": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée monobloc alu du catalogue"
+    },
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante 2 vantaux alu du catalogue"
+    }
+  ],
+  "0478d9875bfedb9e7c9eb56431ef30c79f3e0c85214ced915806bbde1de923e2": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée en aluminium du catalogue"
+    },
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à la fenêtre PVC à 2 vantaux du catalogue"
+    },
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucune fenêtre alu à 1 vantail n'est présente dans le catalogue"
+    }
+  ],
+  "cba9e67ce041eac293a1301c4d44059d91af40685d6ab0b0a8868131dc816b60": [
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Pas de volet battant dans le catalogue (seuls volets roulants)"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la référence PVC-PORTE-FEN-05 (porte-fenêtre PVC)"
+    }
+  ],
+  "80d574741afedbf01bf1a966c3974f9209cbbcce51a55ad9dda7436646ae6f6d": [
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Correspond à la porte d'entrée en aluminium du catalogue"
+    },
+    {
+      "item_text": "Fenêtre alu 1 vantail",
+      "produit_reference": null,
+      "raison": "Aucune fenêtre alu à 1 vantail dans le catalogue"
+    }
+  ],
+  "3859737309b18d5d5fa077e69e271d1430190d2d0a039788e095e4d08ca33507": [
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la porte-fenêtre PVC du catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Pas de volet battant dans le catalogue, seuls des volets roulants sont listés"
+    }
+  ],
+  "d215aa5318961b026bcef17ec7bf13eb4303a4102de16de252ef0c8c67d6515a": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des volets roulants, pas de volet battant bois"
+    }
+  ],
+  "2b6c8f07b9863c6855fb232d98b31df6bfe3e263e4e1ec3ec1659d4af11178ed": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Aucun produit bois avec 2 vantaux n'est présent dans le catalogue."
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Correspond au volet roulant motorisé du catalogue."
+    }
+  ],
+  "ff1c8df1da47e404a082031739224496990cc23681e28770ffccf6bcbb938810": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": "BOIS-FEN-CHENE-06",
+      "raison": "Correspond à une fenêtre bois du catalogue (BOIS-FEN-CHENE-06)"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la porte-fenêtre PVC du catalogue (PVC-PORTE-FEN-05)"
+    }
+  ],
+  "568fe2bfffc3cd5007e2e49350dbff1d5fe471fa43f5c50b5a4f85a1ab8d30a5": [
+    {
+      "item_text": "Baie coulissante alu 240",
+      "produit_reference": "KL-BAIE-ALU-02",
+      "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)"
+    },
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à la fenêtre PVC 2 vantaux du catalogue"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à la porte-fenêtre PVC du catalogue"
+    }
+  ],
+  "6ed56d7697947d7f87b460ab96b9674b879b3c811e7017e126049e6f4b626b98": [
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspondance exacte avec la fenêtre PVC 2 vantaux du catalogue"
+    },
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois"
+    },
+    {
+      "item_text": "Volet roulant électrique",
+      "produit_reference": "VR-ELEC-SOMFY-09",
+      "raison": "Volet roulant motorisé (électrique) présent dans le catalogue"
+    }
+  ],
+  "c7782c90f1a367a5093315c7c5004ddc87a133a3a98395b1c111837754a67b13": [
+    {
+      "item_text": "Fenêtre bois 2 vantaux",
+      "produit_reference": null,
+      "raison": "Aucun produit bois à 2 vantaux dans le catalogue"
+    },
+    {
+      "item_text": "Fenêtre PVC 2 vantaux",
+      "produit_reference": "PVC-FEN-CONF-04",
+      "raison": "Correspond à Fenêtre PVC 2 vantaux du catalogue"
+    },
+    {
+      "item_text": "Porte-fenêtre PVC",
+      "produit_reference": "PVC-PORTE-FEN-05",
+      "raison": "Correspond à Porte-fenêtre PVC du catalogue"
+    }
+  ],
+  "f90743cd3c21f3f27cb46199e1b19d4d85f1d575e16d7d6008c83983239b5e83": [
+    {
+      "item_text": "Volet battant bois",
+      "produit_reference": null,
+      "raison": "No matching product; catalog only includes rolling shutters, not wooden swing shutters"
+    },
+    {
+      "item_text": "Porte d'entrée alu",
+      "produit_reference": "KL-PORTE-ALU-03",
+      "raison": "Matches aluminium entrance door (KL-PORTE-ALU-03) in catalog"
+    }
+  ],
+  "55d691e79ad152b5eecab70e304a6dbe4378d3208f518439b60e8f3b0622c14b": [
+    {
+      "item_text": "Pose et dépose",
+      "produit_reference": null,
+      "raison": "Prestation, aucun produit du catalogue correspondant"
+    }
+  ],
+  "a8a62ee032efcb8f1d47ab4317d7af3a99aa59a4f6582fad33b979c72d806e65": [
+    {
+      "item_text": "Pose incluse ?",
+      "produit_reference": null,
+      "raison": "Il s'agit d'une prestation (pose) et non d'un produit du catalogue."
+    }
+  ]
+}

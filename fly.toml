@@ -1,0 +1,30 @@
+# Fly.io config for the FastAPI backend only (the Next.js frontend deploys
+# separately to Vercel). `app` must be globally unique on Fly -- change it
+# if this name is taken; `fly launch` would normally pick/prompt for one,
+# but this file is written by hand so `fly deploy` can be run directly
+# without the interactive launch wizard.
+app = "bruno-ai-backend"
+# Paris (cdg) isn't a currently available Fly.io region -- Frankfurt (fra)
+# is the closest real option to this business's location.
+primary_region = "fra"
+
+[build]
+
+[http_service]
+  internal_port = 8000
+  force_https = true
+  auto_stop_machines = "stop"
+  auto_start_machines = true
+  min_machines_running = 0
+
+[mounts]
+  # Persists data/mutable/ (leads, client acceptances, field-visit notes)
+  # across restarts and redeploys -- the real reason this app isn't on
+  # Vercel: serverless functions have no equivalent of a mounted volume.
+  source = "bruno_ai_data"
+  destination = "/app/data/mutable"
+
+[[vm]]
+  cpu_kind = "shared"
+  cpus = 1
+  memory_mb = 512

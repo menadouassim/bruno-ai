@@ -1,0 +1,242 @@
+{
+  "donnees_fictives": true,
+  "devis": [
+    {
+      "numero_devis": "D2026-099",
+      "client": "Mme Bertrand-Lemoine",
+      "ville": "Beaucouzé",
+      "total_ht_centimes": 1486500,
+      "taux_tva_pct": 5.5,
+      "montant_tva_centimes": 81758,
+      "total_ttc_centimes": 1568257,
+      "attestation_tva": "Non fournie",
+      "fichier_source": "devis_Pasquier_3.pdf"
+    },
+    {
+      "numero_devis": "D2026-018",
+      "client": "Mairie de Saint-Sylvain",
+      "ville": "Avrillé",
+      "total_ht_centimes": 345000,
+      "taux_tva_pct": 10.0,
+      "montant_tva_centimes": 34500,
+      "total_ttc_centimes": 379500,
+      "attestation_tva": "Non précisée",
+      "fichier_source": "devis_Pasquier_5.pdf"
+    },
+    {
+      "numero_devis": "D98",
+      "client": "M. Le Goff",
+      "ville": "Montreuil-Juigné",
+      "total_ht_centimes": 774000,
+      "taux_tva_pct": 5.5,
+      "montant_tva_centimes": 42570,
+      "total_ttc_centimes": 816570,
+      "attestation_tva": "Non fournie",
+      "fichier_source": "devis_Saint-Sylvain_4.pdf"
+    },
+    {
+      "numero_devis": "DV90",
+      "client": "Mme Nguyen",
+      "ville": "Brissac",
+      "total_ht_centimes": 832200,
+      "taux_tva_pct": 10.0,
+      "montant_tva_centimes": 83220,
+      "total_ttc_centimes": 915420,
+      "attestation_tva": "Non précisée",
+      "fichier_source": "devis_Tilleuls_1.pdf"
+    },
+    {
+      "numero_devis": "DV31",
+      "client": "M. Rouxel",
+      "ville": "Avrillé",
+      "total_ht_centimes": 1705500,
+      "taux_tva_pct": 10.0,
+      "montant_tva_centimes": 170550,
+      "total_ttc_centimes": 1876050,
+      "attestation_tva": "Non précisée",
+      "fichier_source": "devis_Tilleuls_2.pdf"
+    }
+  ],
+  "lignes": [
+    {
+      "numero_devis": "D2026-099",
+      "type_ligne": "Produit",
+      "designation": "Volet battant bois",
+      "quantite": 2,
+      "prix_unitaire_ht_centimes": 38000,
+      "montant_ht_centimes": 76000,
+      "fichier_source": "devis_Pasquier_3.pdf"
+    },
+    {
+      "numero_devis": "D2026-099",
+      "type_ligne": "Produit",
+      "designation": "Volet roulant électrique",
+      "quantite": 3,
+      "prix_unitaire_ht_centimes": 49500,
+      "montant_ht_centimes": 148500,
+      "fichier_source": "devis_Pasquier_3.pdf"
+    },
+    {
+      "numero_devis": "D2026-099",
+      "type_ligne": "Produit",
+      "designation": "Fenêtre alu 1 vantail",
+      "quantite": 6,
+      "prix_unitaire_ht_centimes": 54000,
+      "montant_ht_centimes": 324000,
+      "fichier_source": "devis_Pasquier_3.pdf"
+    },
+    {
+      "numero_devis": "D2026-099",
+      "type_ligne": "Produit",
+      "designation": "Porte d'entrée alu",
+      "quantite": 4,
+      "prix_unitaire_ht_centimes": 215000,
+      "montant_ht_centimes": 860000,
+      "fichier_source": "devis_Pasquier_3.pdf"
+    },
+    {
+      "numero_devis": "D2026-099",
+      "type_ligne": "Prestation",
+      "designation": "Pose et dépose",
+      "quantite": null,
+      "prix_unitaire_ht_centimes": null,
+      "montant_ht_centimes": 78000,
+      "fichier_source": "devis_Pasquier_3.pdf"
+    },
+    {
+      "numero_devis": "D2026-018",
+      "type_ligne": "Produit",
+      "designation": "Porte-fenêtre PVC",
+      "quantite": 3,
+      "prix_unitaire_ht_centimes": 89000,
+      "montant_ht_centimes": 267000,
+      "fichier_source": "devis_Pasquier_5.pdf"
+    },
+    {
+      "numero_devis": "D2026-018",
+      "type_ligne": "Prestation",
+      "designation": "Pose et dépose",
+      "quantite": null,
+      "prix_unitaire_ht_centimes": null,
+      "montant_ht_centimes": 78000,
+      "fichier_source": "devis_Pasquier_5.pdf"
+    },
+    {
+      "numero_devis": "D98",
+      "type_ligne": "Produit",
+      "designation": "Fenêtre alu 1 vantail",
+      "quantite": 2,
+      "prix_unitaire_ht_centimes": 54000,
+      "montant_ht_centimes": 108000,
+      "fichier_source": "devis_Saint-Sylvain_4.pdf"
+    },
+    {
+      "numero_devis": "D98",
+      "type_ligne": "Produit",
+      "designation": "Fenêtre bois 2 vantaux",
+      "quantite": 5,
+      "prix_unitaire_ht_centimes": 78000,
+      "montant_ht_centimes": 390000,
+      "fichier_source": "devis_Saint-Sylvain_4.pdf"
+    },
+    {
+      "numero_devis": "D98",
+      "type_ligne": "Produit",
+      "designation": "Volet roulant électrique",
+      "quantite": 4,
+      "prix_unitaire_ht_centimes": 49500,
+      "montant_ht_centimes": 198000,
+      "fichier_source": "devis_Saint-Sylvain_4.pdf"
+    },
+    {
+      "numero_devis": "D98",
+      "type_ligne": "Prestation",
+      "designation": "Pose et dépose",
+      "quantite": null,
+      "prix_unitaire_ht_centimes": null,
+      "montant_ht_centimes": 78000,
+      "fichier_source": "devis_Saint-Sylvain_4.pdf"
+    },
+    {
+      "numero_devis": "DV90",
+      "type_ligne": "Produit",
+      "designation": "Fenêtre bois 2 vantaux",
+      "quantite": 1,
+      "prix_unitaire_ht_centimes": 78000,
+      "montant_ht_centimes": 78000,
+      "fichier_source": "devis_Tilleuls_1.pdf"
+    },
+    {
+      "numero_devis": "DV90",
+      "type_ligne": "Produit",
+      "designation": "Fenêtre PVC 2 vantaux",
+      "quantite": 6,
+      "prix_unitaire_ht_centimes": 61200,
+      "montant_ht_centimes": 367200,
+      "fichier_source": "devis_Tilleuls_1.pdf"
+    },
+    {
+      "numero_devis": "DV90",
+      "type_ligne": "Produit",
+      "designation": "Porte-fenêtre PVC",
+      "quantite": 3,
+      "prix_unitaire_ht_centimes": 89000,
+      "montant_ht_centimes": 267000,
+      "fichier_source": "devis_Tilleuls_1.pdf"
+    },
+    {
+      "numero_devis": "DV90",
+      "type_ligne": "Prestation",
+      "designation": "Pose et dépose",
+      "quantite": null,
+      "prix_unitaire_ht_centimes": null,
+      "montant_ht_centimes": 120000,
+      "fichier_source": "devis_Tilleuls_1.pdf"
+    },
+    {
+      "numero_devis": "DV31",
+      "type_ligne": "Produit",
+      "designation": "Porte d'entrée alu",
+      "quantite": 1,
+      "prix_unitaire_ht_centimes": 215000,
+      "montant_ht_centimes": 215000,
+      "fichier_source": "devis_Tilleuls_2.pdf"
+    },
+    {
+      "numero_devis": "DV31",
+      "type_ligne": "Produit",
+      "designation": "Fenêtre bois 2 vantaux",
+      "quantite": 5,
+      "prix_unitaire_ht_centimes": 78000,
+      "montant_ht_centimes": 390000,
+      "fichier_source": "devis_Tilleuls_2.pdf"
+    },
+    {
+      "numero_devis": "DV31",
+      "type_ligne": "Produit",
+      "designation": "Baie coulissante alu 240",
+      "quantite": 4,
+      "prix_unitaire_ht_centimes": 238000,
+      "montant_ht_centimes": 952000,
+      "fichier_source": "devis_Tilleuls_2.pdf"
+    },
+    {
+      "numero_devis": "DV31",
+      "type_ligne": "Produit",
+      "designation": "Volet roulant électrique",
+      "quantite": 3,
+      "prix_unitaire_ht_centimes": 49500,
+      "montant_ht_centimes": 148500,
+      "fichier_source": "devis_Tilleuls_2.pdf"
+    },
+    {
+      "numero_devis": "DV31",
+      "type_ligne": "Prestation",
+      "designation": "Pose incluse ?",
+      "quantite": null,
+      "prix_unitaire_ht_centimes": null,
+      "montant_ht_centimes": null,
+      "fichier_source": "devis_Tilleuls_2.pdf"
+    }
+  ]
+}

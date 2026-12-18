@@ -2,7 +2,12 @@
 __pycache__/
 .DS_Store
 /.worktrees/
-/data/
+# data/raw and data/prepared are the app's actual runtime data (small,
+# fictif/synthetic test data, confirmed throughout -- not real client
+# records) and MUST ship with a deployment, or the backend has nothing to
+# serve at all. Only data/mutable/ stays ignored: that's genuine runtime-
+# only state (leads, acceptances, field-visit notes), never source data.
+/data/mutable/
 *.py[codz]
 *$py.class
 
