@@ -1,0 +1,88 @@
+from pathlib import Path
+
+import pytest
+from fastapi.testclient import TestClient
+
+from api.main import app
+
+ROOT = Path(__file__).resolve().parents[1]
+pytestmark = pytest.mark.skipif(
+    not (ROOT / "data" / "prepared" / "devis_2026.json").exists(),
+    reason="data/prepared not generated in this environment (run the pipeline scripts first)",
+)
+
+client = TestClient(app)
+
+
+def test_openapi_schema_loads():
+    response = client.get("/openapi.json")
+    assert response.status_code == 200
+    assert "/devis/{devis_id}" in response.json()["paths"]
+
+
+def test_get_devis_returns_json():
+    response = client.get("/devis/D2026-001")
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == "D2026-001"
+    assert body["data"]["client"] == "Mme Pasquier"
+
+
+def test_get_unknown_devis_returns_json_error_not_crash():
+    response = client.get("/devis/does-not-exist")
+    assert response.status_code == 404
+    assert "erreur" in response.json()
+
+
+def test_devis_graph_exposes_links_with_sources():
+    response = client.get("/devis/D2026-001/graph")
+    assert response.status_code == 200
+    liens = response.json()["liens"]
+    assert len(liens) > 0
+    for lien in liens:
+        assert lien["source"]
+        assert lien["confiance"] in ("certain", "a_verifier")
+
+
+def test_prix_simulation_with_real_reference():
+    response = client.post("/prix", json={"lignes": [{"reference": "KL-FEN-ALU-01", "quantite": 2}]})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["lignes"][0]["quantite"] == 2
+    assert body["total_ht"] > 0
+    assert body["validation_humaine_requise"] is True
+
+
+def test_prix_with_unknown_reference_flags_it_not_crash():
+    response = client.post("/prix", json={"lignes": [{"reference": "NOPE-404", "quantite": 1}]})
+    assert response.status_code == 200
+    assert "NOPE-404" in response.json()["references_inconnues"]
+
+
+def test_prix_with_empty_lines_is_a_json_error():
+    response = client.post("/prix", json={"lignes": []})
+    assert response.status_code == 400
+    assert "erreur" in response.json()
+
+
+def test_factures_list_warns_when_groq_output_missing():
+    response = client.get("/factures")
+    assert response.status_code == 200
+    body = response.json()
+    if not (ROOT / "data" / "prepared" / "factures_fournisseurs.json").exists():
+        assert "avertissement" in body
+
+
+def test_valider_pre_devis_rejects_bad_decision_as_json_error():
+    response = client.post("/pre-devis/valider", json={"devis_id": "D2026-001", "decision": "sign"})
+    assert response.status_code == 400
+    assert "erreur" in response.json()
+
+
+def test_valider_pre_devis_happy_path():
+    response = client.post(
+        "/pre-devis/valider",
+        json={"devis_id": "D2026-001", "decision": "valide", "commentaire": "ok pour moi"},
+    )
+    assert response.status_code == 200
+    assert response.json()["decision"] == "valide"

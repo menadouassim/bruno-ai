@@ -1,0 +1,127 @@
+"""FastAPI app (ticket API-01): JSON routes for devis, factures, price
+simulation, and pre-devis validation, on top of the knowledge graph (API-02).
+
+Nothing heavy runs at import time (common rule from plan.md: "Importer un
+module ne doit pas lancer un traitement ni appeler une API") -- the graph and
+referential are built once, lazily, the first time a route needs them.
+
+Run with: uvicorn api.main:app --reload
+Then open http://127.0.0.1:8000/docs for the OpenAPI UI.
+"""
+
+import os
+from datetime import datetime, timezone
+from pathlib import Path
+
+from fastapi import FastAPI, HTTPException
+from fastapi.responses import JSONResponse
+
+from api.graph import build_graph
+from api.models import DecisionPreDevis, DemandePrix, LigneDevisDemande
+from api.pricing import LigneDemandee, SimulateurPrix
+from api.referential import load_referential
+
+ROOT = Path(__file__).resolve().parents[1]
+PREPARED_DIR = ROOT / "data" / "prepared"
+REFERENTIAL_PATH = ROOT / "data" / "raw" / "2-Referentiels-Ateliers-Michel.xlsx"
+
+app = FastAPI(title="Ateliers Michel -- API copilote", version="0.1.0")
+
+_state = {"graph": None, "simulateur": None}
+
+
+def _get_graph():
+    if _state["graph"] is None:
+        _state["graph"] = build_graph(PREPARED_DIR, REFERENTIAL_PATH)
+    return _state["graph"]
+
+
+def _get_simulateur():
+    if _state["simulateur"] is None:
+        referentiel = load_referential(REFERENTIAL_PATH)
+        _state["simulateur"] = SimulateurPrix(referentiel)
+    return _state["simulateur"]
+
+
+@app.exception_handler(HTTPException)
+async def json_http_exception_handler(request, exc):
+    return JSONResponse(status_code=exc.status_code, content={"erreur": exc.detail})
+
+
+@app.get("/devis/{devis_id}")
+def get_devis(devis_id: str):
+    """One devis's own data, as stored by the cleaning pipeline."""
+    graph = _get_graph()
+    node = graph.node(f"devis:{devis_id}")
+    if node is None:
+        raise HTTPException(status_code=404, detail=f"Devis '{devis_id}' introuvable")
+    return {"id": devis_id, "type": node.type, "data": node.data, "source": node.source_file}
+
+
+@app.get("/devis/{devis_id}/graph")
+def get_devis_graph(devis_id: str):
+    """Everything linked to this devis, and the source of each link --
+    the API-02 acceptance criterion, exposed over HTTP."""
+    graph = _get_graph()
+    node_id = f"devis:{devis_id}"
+    if graph.node(node_id) is None:
+        raise HTTPException(status_code=404, detail=f"Devis '{devis_id}' introuvable")
+    liens = []
+    for link in graph.links_for(node_id):
+        edge = link["edge"]
+        other = link["other_node"]
+        liens.append({
+            "relation": edge.relation,
+            "confiance": edge.confidence,
+            "element_lie": {"id": other.id, "type": other.type} if other else None,
+            "source": edge.source_file,
+            "note": edge.note,
+        })
+    return {"devis_id": devis_id, "liens": liens}
+
+
+@app.get("/factures")
+def list_factures():
+    """List known factures (comptabilite entries always; OCR'd supplier
+    invoices only if that JSON was generated -- it needs a Groq API key)."""
+    graph = _get_graph()
+    factures = [
+        {"id": n.id, "type": n.type, "source": n.source_file}
+        for n in graph.nodes.values() if n.type == "Facture"
+    ]
+    reponse = {"factures": factures, "total": len(factures)}
+    if not (PREPARED_DIR / "factures_fournisseurs.json").exists():
+        reponse["avertissement"] = (
+            "factures_fournisseurs.json absent : GROQ_API_KEY non fournie lors de "
+            "la generation des donnees, les factures fournisseurs scannees ne sont "
+            "pas incluses ici (seules les ecritures comptables le sont)."
+        )
+    return reponse
+
+
+@app.post("/prix")
+def demander_prix(demande: DemandePrix):
+    if not demande.lignes:
+        raise HTTPException(status_code=400, detail="La demande doit contenir au moins une ligne")
+    simulateur = _get_simulateur()
+    lignes = [LigneDemandee(reference=l.reference, quantite=l.quantite) for l in demande.lignes]
+    return simulateur.simuler(lignes)
+
+
+@app.post("/pre-devis/valider")
+def valider_pre_devis(decision: DecisionPreDevis):
+    if decision.decision not in ("valide", "rejete"):
+        raise HTTPException(
+            status_code=400,
+            detail="decision doit etre 'valide' ou 'rejete'",
+        )
+    graph = _get_graph()
+    if graph.node(f"devis:{decision.devis_id}") is None:
+        raise HTTPException(status_code=404, detail=f"Devis '{decision.devis_id}' introuvable")
+    return {
+        "devis_id": decision.devis_id,
+        "decision": decision.decision,
+        "commentaire": decision.commentaire,
+        "horodatage": datetime.now(timezone.utc).isoformat(),
+        "avertissement": "Decision enregistree dans cette reponse uniquement -- aucun stockage persistant dans cette version.",
+    }
