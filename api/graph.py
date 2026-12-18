@@ -19,10 +19,20 @@ from api.pricing import regle_tva_pour
 from api.referential import load_referential
 
 
+_APOSTROPHE_VARIANTS = "\u2019\u2018\u02bc\u00b4\u0060"  # ' ' ʼ ´ `
+
+
 def normalize(text):
-    """Casefolds and strips accents, for loose matching only (never for ids)."""
+    """Casefolds and strips accents, for loose matching only (never for ids).
+    Also folds every apostrophe-like character to a plain straight quote --
+    many phone keyboards/autocorrect default to a curly '’' in French (e.g.
+    "chiffre d’affaires"), and a pattern or stored string written with a
+    straight "'" would otherwise silently fail to match it."""
     text = unicodedata.normalize("NFKD", str(text or "").lower())
-    return "".join(c for c in text if not unicodedata.combining(c))
+    text = "".join(c for c in text if not unicodedata.combining(c))
+    for variant in _APOSTROPHE_VARIANTS:
+        text = text.replace(variant, "'")
+    return text
 
 
 @dataclass

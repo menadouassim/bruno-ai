@@ -1,21 +1,36 @@
 """Natural-language Q&A over the knowledge graph (ticket API-03), backed by /ask.
 
-Unlike every other module in this project, this one makes a live network call
-(one Groq chat-completion request per /ask call) -- there is no way to answer
-free-form French questions deterministically. Everything upstream of that one
-call stays exactly as deterministic and sourced as the rest of the codebase:
+Unlike every other module in this project, this one makes live network calls
+to Groq -- there is no way to answer free-form French questions
+deterministically. Groq is used for exactly two jobs, kept strictly separate:
 
-1. Retrieval (this module, no AI): figure out which known client/devis/produit
-   the question is actually about, by substring-matching the question against
+1. Retrieval (no AI): figure out which known client/devis/produit the
+   question is actually about, by substring-matching the question against
    the live graph's own node labels/ids/references (see _find_entities), then
    walk a bounded neighborhood of each match (see _gather_facts) to collect
    the graph's own edges -- each with its relation, confidence and source --
    as the only facts the model is allowed to use.
-2. Generation (the one LLM call): Groq is given the numbered fact list and
-   told, strictly, to answer only from those facts and to cite fact numbers.
+2. Generation (_call_groq): Groq is given the numbered fact list and told,
+   strictly, to answer only from those facts and to cite fact numbers.
 
-If nothing in the question matches a known entity, this never calls the LLM
-with an empty/fabricated context -- see repondre()'s early return.
+A separate, smaller class of question ("which client paid the most", "how
+many clients") names no entity at all -- it's a whole-dataset aggregate, and
+no amount of entity-anchored graph walking can ever answer it. Each one is
+answered entirely in Python (AGGREGATE_HANDLERS: real arithmetic over the
+graph's own data, never a model's guess). Routing to the right handler is
+tried two ways, in order: first a fixed set of French phrasings
+(AGGREGATE_PATTERNS, instant, no network call); if that finds nothing AND no
+entity matched either, a third, much smaller Groq call
+(_classify_aggregate_intent) picks which of the known handlers (if any) the
+question maps to, to catch a paraphrase the fixed patterns don't happen to
+cover. That call only ever returns a label from a closed set -- it never
+sees the graph's data and never computes the answer; the number reported
+still comes from the same deterministic handler either way.
+
+If nothing in the question matches a known entity or aggregate question
+(fixed pattern or LLM-classified) at all, this never calls the answer-
+generation LLM with an empty/fabricated context -- see repondre()'s
+final return.
 """
 
 import json
@@ -132,6 +147,291 @@ def _ensure_env_loaded(_state={"done": False}):
 def _groq_api_key():
     _ensure_env_loaded()
     return os.getenv("GROQ_API_KEY")
+
+
+def _devis_amount_cents(data):
+    """Same two-schema resolution as api/main.py's list_devis -- devis_2026
+    uses amount_cents, anciens_devis uses total_ttc_centimes. Kept local
+    (not imported from api.main) since api.main already imports this
+    module -- importing back would be circular."""
+    for field in ("amount_cents", "total_ttc_centimes"):
+        value = data.get(field)
+        if value is not None:
+            return value
+    return None
+
+
+def _client_of_devis(graph, devis_node):
+    for link in graph.links_for(devis_node.id):
+        other = link["other_node"]
+        if link["edge"].relation == "CONCERNE" and other and other.type == "Client":
+            return other
+    return None
+
+
+def _montant_fmt(cents):
+    return f"{cents / 100:,.2f} €".replace(",", " ").replace(".", ",")
+
+
+def _agg_client_paie_plus(graph):
+    """'Paid the most' means real money received, not a quote amount -- a
+    devis can be large and never signed or paid. Sums each Facture's own
+    credit_centimes (sales-journal entries only -- see build_graph's VE
+    filter, so a supplier invoice's unrelated numbers never get mixed in),
+    grouped by the client that invoice's CONCERNE_PROBABLEMENT edge names.
+    That edge is a_verifier (matched by name in the accounting label, not an
+    exact id) -- the computed total inherits that same uncertainty, and the
+    answer says so rather than presenting it as a settled fact."""
+    totals = {}
+    faits = []
+    for node in graph.nodes.values():
+        if node.type != "Facture":
+            continue
+        credit = node.data.get("credit_centimes") if isinstance(node.data, dict) else None
+        if credit is None:
+            continue
+        for link in graph.links_for(node.id):
+            other = link["other_node"]
+            if link["edge"].relation == "CONCERNE_PROBABLEMENT" and other and other.type == "Client":
+                totals[other.id] = totals.get(other.id, 0) + credit
+                faits.append({
+                    "sujet": node.data.get("ecriture_libelle") or node.id,
+                    "relation": "CONCERNE_PROBABLEMENT",
+                    "element": f"{other.label} (+{_montant_fmt(credit)})",
+                    "confiance": link["edge"].confidence,
+                    "source": link["edge"].source_file,
+                    "note": link["edge"].note,
+                })
+    if not totals:
+        return None
+    top_client_id, top_total = max(totals.items(), key=lambda kv: kv[1])
+    top_client = graph.node(top_client_id)
+    contributing = [f for f in faits if top_client.label in f["element"]]
+    reponse = (
+        f"D'après les factures dont le client a pu être identifié (confiance à "
+        f"vérifier, car basé sur une correspondance de nom dans le libellé "
+        f"comptable, pas un identifiant exact) : {top_client.label} a payé le "
+        f"plus, avec un total facturé de {_montant_fmt(top_total)}."
+    )
+    return {"reponse": reponse, "faits_utilises": contributing}
+
+
+def _agg_client_plus_devis(graph):
+    """Count of devis per client via the CONCERNE edge (certain -- this one
+    is a direct, deterministic link, unlike the facture attribution above)."""
+    counts = {}
+    devis_by_client = {}
+    for node in graph.nodes.values():
+        if node.type != "Devis":
+            continue
+        client = _client_of_devis(graph, node)
+        if client is None:
+            continue
+        counts[client.id] = counts.get(client.id, 0) + 1
+        devis_by_client.setdefault(client.id, []).append(node)
+    if not counts:
+        return None
+    top_client_id, top_count = max(counts.items(), key=lambda kv: kv[1])
+    top_client = graph.node(top_client_id)
+    faits = [
+        {
+            "sujet": top_client.label,
+            "relation": "CONCERNE",
+            "element": f"devis {d.id.split(':', 1)[1]}",
+            "confiance": "certain",
+            "source": d.source_file,
+            "note": "",
+        }
+        for d in devis_by_client[top_client_id]
+    ]
+    reponse = f"{top_client.label} a le plus de devis, avec {top_count} devis."
+    return {"reponse": reponse, "faits_utilises": faits}
+
+
+def _agg_nombre_clients(graph):
+    clients = [n for n in graph.nodes.values() if n.type == "Client"]
+    reponse = f"Il y a {len(clients)} clients connus dans le graphe."
+    fait = {
+        "sujet": "graphe entier", "relation": "COMPTE", "element": f"{len(clients)} clients",
+        "confiance": "certain", "source": "api/ask.py (comptage direct des nœuds Client)", "note": "",
+    }
+    return {"reponse": reponse, "faits_utilises": [fait]}
+
+
+def _agg_devis_plus_cher(graph):
+    devis_nodes = [n for n in graph.nodes.values() if n.type == "Devis"]
+    priced = [(n, _devis_amount_cents(n.data)) for n in devis_nodes]
+    priced = [(n, c) for n, c in priced if c is not None]
+    if not priced:
+        return None
+    unresolved = len(devis_nodes) - len(priced)
+    top_node, top_cents = max(priced, key=lambda nc: nc[1])
+    devis_num = top_node.id.split(":", 1)[1]
+    reponse = (
+        f"Le devis le plus cher est {devis_num} ({top_node.label}), "
+        f"pour un montant de {_montant_fmt(top_cents)}."
+    )
+    if unresolved:
+        reponse += (
+            f" ({unresolved} devis sur {len(devis_nodes)} n'ont pas de montant "
+            "exploitable dans les données et ont été exclus de cette comparaison.)"
+        )
+    fait = {
+        "sujet": f"devis {devis_num}", "relation": "MONTANT", "element": _montant_fmt(top_cents),
+        "confiance": "certain", "source": top_node.source_file, "note": "",
+    }
+    return {"reponse": reponse, "faits_utilises": [fait]}
+
+
+def _agg_devis_signes(graph):
+    """anciens_devis.json has no status field at all (genuinely unknown, not
+    "not signed") -- counted as unknown here rather than guessed either way,
+    same honesty rule as everywhere else in this codebase."""
+    devis_nodes = [n for n in graph.nodes.values() if n.type == "Devis"]
+    signed = [n for n in devis_nodes if n.data.get("status") == "signed"]
+    unknown = [n for n in devis_nodes if n.data.get("status") is None]
+    reponse = (
+        f"{len(signed)} devis sont signés, sur un total de {len(devis_nodes)}. "
+        f"Le statut est inconnu pour {len(unknown)} autres devis (non deviné)."
+    )
+    fait = {
+        "sujet": "graphe entier", "relation": "COMPTE",
+        "element": f"{len(signed)} devis signés / {len(devis_nodes)} au total ({len(unknown)} statut inconnu)",
+        "confiance": "certain", "source": "api/ask.py (comptage direct sur le champ status)", "note": "",
+    }
+    return {"reponse": reponse, "faits_utilises": [fait]}
+
+
+def _agg_montant_total_facture(graph):
+    """Sums every Facture node's credit_centimes -- only ever present on
+    comptabilite.json-sourced (VE/sales-journal) entries, never on a
+    factures_fournisseurs.json (supplier purchase) entry, so this can never
+    accidentally mix in money paid *out* to suppliers as if it were revenue."""
+    total = 0
+    count = 0
+    for node in graph.nodes.values():
+        if node.type != "Facture":
+            continue
+        credit = node.data.get("credit_centimes") if isinstance(node.data, dict) else None
+        if credit is not None:
+            total += credit
+            count += 1
+    if count == 0:
+        return None
+    reponse = (
+        f"Le montant total facturé (écritures de vente, {count} entrées) "
+        f"est de {_montant_fmt(total)}."
+    )
+    fait = {
+        "sujet": "graphe entier", "relation": "SOMME",
+        "element": f"{_montant_fmt(total)} sur {count} entrées de facturation",
+        "confiance": "certain",
+        "source": "data/prepared/comptabilite.json", "note": "",
+    }
+    return {"reponse": reponse, "faits_utilises": [fait]}
+
+
+# A small, deliberately bounded set of whole-dataset questions a business
+# owner would actually ask ("who paid the most", "how many clients") that no
+# amount of entity-anchored graph walking (_find_entities + _gather_facts)
+# can ever answer, because they don't name any single entity at all. Each
+# handler computes its answer directly in Python -- arithmetic, never a
+# model's guess, same principle as every other number in this codebase.
+# Keyed by a stable id (not just a handler function) because the LLM
+# classification fallback below (_classify_aggregate_intent) needs a fixed,
+# closed set of names it's allowed to return -- it picks *which* of these
+# questions was asked, it never computes the answer itself.
+AGGREGATE_HANDLERS = {
+    "client_paie_plus": _agg_client_paie_plus,
+    "client_plus_devis": _agg_client_plus_devis,
+    "nombre_clients": _agg_nombre_clients,
+    "devis_plus_cher": _agg_devis_plus_cher,
+    "devis_signes": _agg_devis_signes,
+    "montant_total_facture": _agg_montant_total_facture,
+}
+
+# Fast path: exact-ish French phrasings, checked before entity-matching (a
+# different *kind* of question, not a fallback for when entity-matching
+# fails) and before any network call -- instant, free, and covers how these
+# questions are phrased in this project's own examples/tests. Longer/more
+# specific patterns listed first so e.g. "combien de devis sont signes"
+# isn't shadowed by a shorter overlap.
+AGGREGATE_PATTERNS = [
+    ("paye le plus", "client_paie_plus"),
+    ("paie le plus", "client_paie_plus"),
+    ("meilleur client", "client_paie_plus"),
+    ("le plus de devis", "client_plus_devis"),
+    ("combien de clients", "nombre_clients"),
+    ("nombre de clients", "nombre_clients"),
+    ("devis le plus cher", "devis_plus_cher"),
+    ("devis le plus eleve", "devis_plus_cher"),
+    ("plus gros devis", "devis_plus_cher"),
+    ("plus grand devis", "devis_plus_cher"),
+    ("devis sont signes", "devis_signes"),
+    ("devis signes", "devis_signes"),
+    ("combien de devis sont signes", "devis_signes"),
+    ("chiffre d'affaires", "montant_total_facture"),
+    ("montant total facture", "montant_total_facture"),
+    ("total des factures", "montant_total_facture"),
+]
+
+AGGREGATE_CLASSIFIER_PROMPT = (
+    "Tu classes une question en français posée à l'assistant d'une entreprise de "
+    "menuiserie, dans EXACTEMENT une de ces catégories :\n"
+    "client_paie_plus -- quel client a le plus payé/facturé (montant réel payé)\n"
+    "client_plus_devis -- quel client a le plus de devis (nombre de devis, pas un montant)\n"
+    "nombre_clients -- combien de clients existent au total\n"
+    "devis_plus_cher -- quel devis a le montant le plus élevé\n"
+    "devis_signes -- combien de devis sont signés\n"
+    "montant_total_facture -- le chiffre d'affaires / montant total facturé toutes "
+    "factures confondues\n"
+    "aucune -- si la question ne correspond à AUCUNE de ces catégories (y compris si "
+    "elle porte sur une entité précise -- un client, un devis ou un produit nommé -- "
+    "ou sur autre chose entièrement)\n\n"
+    "Réponds UNIQUEMENT avec l'identifiant de catégorie exact ci-dessus (un seul mot, "
+    "en minuscules, rien d'autre -- pas de ponctuation, pas d'explication)."
+)
+
+
+def _classify_aggregate_intent(question):
+    """Last-resort fallback, used only when both the fast patterns above and
+    entity-matching (_find_entities) find nothing: asks the LLM which, if
+    any, of the known AGGREGATE_HANDLERS keys this question maps to --
+    catching a paraphrase the fixed pattern list doesn't happen to cover
+    (e.g. "qui est notre client le plus rentable ?" instead of "qui paie le
+    plus ?"). The model only ever picks a *label* from the closed set below;
+    it never sees or touches the actual data, and the number reported is
+    still computed by the same deterministic handler as the fast path --
+    this changes how the question is *routed*, never how it's *answered*.
+    Returns None (not a crash) on any network failure, an unrecognized
+    label, or "aucune" -- the caller falls through to the honest
+    "nothing recognized" response exactly as if this function didn't exist."""
+    try:
+        label = _call_groq_classify(question, AGGREGATE_CLASSIFIER_PROMPT)
+    except RuntimeError:
+        return None
+    label = normalize(label).strip()
+    return label if label in AGGREGATE_HANDLERS else None
+
+
+def _match_aggregate_query(graph, question_norm):
+    """Fast deterministic pattern match -- see _match_aggregate_query_via_llm
+    for the LLM-classification fallback repondre() tries if this finds
+    nothing. Returns a full repondre()-shaped dict, or None (not a 404 --
+    just "try something else")."""
+    for pattern, handler_id in AGGREGATE_PATTERNS:
+        if pattern in question_norm:
+            result = AGGREGATE_HANDLERS[handler_id](graph)
+            if result is not None:
+                return result
+    return None
+
+
+def _match_aggregate_query_via_llm(graph, question_raw):
+    handler_id = _classify_aggregate_intent(question_raw)
+    if handler_id is None:
+        return None
+    return AGGREGATE_HANDLERS[handler_id](graph)
 
 
 def _find_entities(graph, question_norm):
@@ -319,29 +619,16 @@ def _post_with_retry(request, context, max_attempts=3):
     raise RuntimeError("Groq reste indisponible (limite de débit atteinte) après plusieurs tentatives")
 
 
-def _call_groq(question, faits):
-    """The one live network call in this module. Same approach as
-    pipeline/extraction/groq_invoice_ocr.py: plain urllib, the SSL cert
+def _groq_chat(messages, max_tokens):
+    """Shared HTTP mechanics for every Groq call in this module: plain
+    urllib (same as pipeline/extraction/groq_invoice_ocr.py), the SSL cert
     workaround, and critically the curl User-Agent (Groq's Cloudflare front
-    returns 403 without it)."""
+    returns 403 without it). Returns the raw message content string."""
     api_key = _groq_api_key()
     if not api_key:
         raise RuntimeError("GROQ_API_KEY n'est pas définie")
 
-    payload = {
-        "model": GROQ_MODEL,
-        "max_tokens": GROQ_MAX_TOKENS,
-        "messages": [
-            {"role": "system", "content": SYSTEM_PROMPT},
-            {
-                "role": "user",
-                "content": (
-                    f"Faits disponibles :\n{_format_facts_for_prompt(faits)}\n\n"
-                    f"Question : {question}"
-                ),
-            },
-        ],
-    }
+    payload = {"model": GROQ_MODEL, "max_tokens": max_tokens, "messages": messages}
     request = Request(
         GROQ_API_URL,
         data=json.dumps(payload).encode("utf-8"),
@@ -359,8 +646,45 @@ def _call_groq(question, faits):
         else ssl.create_default_context()
     )
     body = _post_with_retry(request, context)
+    return (body["choices"][0]["message"].get("content") or "").strip()
 
-    content = (body["choices"][0]["message"].get("content") or "").strip()
+
+def _call_groq_classify(question, classifier_prompt):
+    """A short, label-only Groq call (see _classify_aggregate_intent) --
+    same mechanics as _call_groq but a tiny max_tokens budget and no facts
+    in the prompt, since the model is picking a word from a closed list, not
+    writing a cited answer."""
+    content = _groq_chat(
+        [
+            {"role": "system", "content": classifier_prompt},
+            {"role": "user", "content": question},
+        ],
+        max_tokens=300,
+    )
+    if not content:
+        raise RuntimeError(
+            "Réponse vide de Groq lors de la classification (budget de tokens "
+            "peut-être consommé par le raisonnement du modèle)"
+        )
+    return content
+
+
+def _call_groq(question, faits):
+    """The one live network call in the main answer-generation path (see
+    _call_groq_classify for the separate, smaller aggregate-routing call)."""
+    content = _groq_chat(
+        [
+            {"role": "system", "content": SYSTEM_PROMPT},
+            {
+                "role": "user",
+                "content": (
+                    f"Faits disponibles :\n{_format_facts_for_prompt(faits)}\n\n"
+                    f"Question : {question}"
+                ),
+            },
+        ],
+        max_tokens=GROQ_MAX_TOKENS,
+    )
     if not content:
         raise RuntimeError(
             "Réponse vide de Groq (le budget de tokens a peut-être été "
@@ -370,12 +694,24 @@ def _call_groq(question, faits):
 
 
 def repondre(question, graph):
-    """Full /ask pipeline: deterministic retrieval, then (only if there is
-    something to ground an answer in) the one Groq call."""
+    """Full /ask pipeline: fast aggregate pattern match, then entity-anchored
+    retrieval, then -- only if neither found anything -- one last attempt at
+    classifying the question as a paraphrased aggregate query before giving
+    up. The LLM is used twice in this module, for two different jobs that
+    must never blur together: _call_groq generates the final cited prose
+    answer from facts already gathered deterministically; _classify_aggregate
+    _intent only ever picks a label from a closed set, and the number
+    actually reported still comes from the same Python handler either way."""
+    aggregate = _match_aggregate_query(graph, normalize(question))
+    if aggregate is not None:
+        return {"question": question, **aggregate}
     entites, faits = _contexte_pour_question(graph, question)
-    if not entites:
-        return {"question": question, "reponse": NO_ENTITY_MESSAGE, "faits_utilises": []}
-    if not faits:
-        return {"question": question, "reponse": NO_FACTS_MESSAGE, "faits_utilises": []}
-    reponse = _call_groq(question, faits)
-    return {"question": question, "reponse": reponse, "faits_utilises": faits}
+    if entites:
+        if not faits:
+            return {"question": question, "reponse": NO_FACTS_MESSAGE, "faits_utilises": []}
+        reponse = _call_groq(question, faits)
+        return {"question": question, "reponse": reponse, "faits_utilises": faits}
+    aggregate_via_llm = _match_aggregate_query_via_llm(graph, question)
+    if aggregate_via_llm is not None:
+        return {"question": question, **aggregate_via_llm}
+    return {"question": question, "reponse": NO_ENTITY_MESSAGE, "faits_utilises": []}

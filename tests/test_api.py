@@ -134,6 +134,67 @@ def test_ask_with_empty_question_is_a_json_error():
     assert "erreur" in response.json()
 
 
+def test_ask_aggregate_question_never_calls_llm(monkeypatch):
+    """A whole-dataset question ('which client paid the most') names no
+    entity at all -- it must be answered by real arithmetic over the graph,
+    never Groq. Breaking _call_groq here proves no LLM call happens."""
+    def boom(*_args, **_kwargs):
+        raise AssertionError("aggregate questions must never call Groq")
+    monkeypatch.setattr(ask_module, "_call_groq", boom)
+    response = client.post("/ask", json={"question": "Quel client a payé le plus ?"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["faits_utilises"]
+    assert "payé le plus" in body["reponse"] or "total facturé" in body["reponse"]
+
+
+def test_ask_aggregate_devis_signes_is_honest_about_unknown_status(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise AssertionError("aggregate questions must never call Groq")
+    monkeypatch.setattr(ask_module, "_call_groq", boom)
+    response = client.post("/ask", json={"question": "Combien de devis sont signés ?"})
+    assert response.status_code == 200
+    reponse = response.json()["reponse"]
+    assert "signés" in reponse
+    assert "inconnu" in reponse  # must not pretend every devis has a known status
+
+
+def test_ask_paraphrased_aggregate_uses_llm_only_to_route_not_to_answer(monkeypatch):
+    """A paraphrase the fixed AGGREGATE_PATTERNS don't cover ('client le plus
+    rentable' instead of 'qui paie le plus') must still reach the real
+    Python handler via the LLM classifier -- and the number must come from
+    that handler, never from the classification model itself. Breaking
+    _call_groq (the answer-generation call) proves it's never invoked for
+    this path; the classifier is stubbed to return a fixed label."""
+    def boom(*_args, **_kwargs):
+        raise AssertionError("the generation LLM must never be called for an aggregate route")
+    monkeypatch.setattr(ask_module, "_call_groq", boom)
+    monkeypatch.setattr(ask_module, "_call_groq_classify", lambda question, prompt: "nombre_clients")
+    response = client.post("/ask", json={"question": "On a combien de clients dans notre portefeuille ?"})
+    assert response.status_code == 200
+    body = response.json()
+    assert "12 clients" in body["reponse"] or "clients connus" in body["reponse"]
+    assert body["faits_utilises"]
+
+
+def test_ask_classifier_returning_aucune_is_honest_not_a_crash(monkeypatch):
+    monkeypatch.setattr(ask_module, "_call_groq_classify", lambda question, prompt: "aucune")
+    response = client.post("/ask", json={"question": "Quelle est la météo à Paris demain ?"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["faits_utilises"] == []
+    assert "Aucune entité connue" in body["reponse"]
+
+
+def test_ask_classifier_network_failure_falls_through_cleanly(monkeypatch):
+    def boom(*_args, **_kwargs):
+        raise RuntimeError("Groq indisponible")
+    monkeypatch.setattr(ask_module, "_call_groq_classify", boom)
+    response = client.post("/ask", json={"question": "Quelle est la météo à Paris demain ?"})
+    assert response.status_code == 200
+    assert "Aucune entité connue" in response.json()["reponse"]
+
+
 def test_ask_with_known_client_grounds_answer_in_sourced_facts(monkeypatch):
     monkeypatch.setattr(ask_module, "_call_groq", lambda question, faits: "Réponse factice citant [1].")
     response = client.post("/ask", json={"question": "Que sait-on sur Mme Pasquier ?"})

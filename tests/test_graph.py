@@ -3,7 +3,7 @@ from pathlib import Path
 
 from api.graph import (
     KnowledgeGraph, build_graph, _link_devis_to_product, _split_description_items,
-    _match_client_for_libelle, _match_client_by_tokens,
+    _match_client_for_libelle, _match_client_by_tokens, normalize,
 )
 from api.referential import load_referential
 
@@ -14,6 +14,16 @@ REFERENTIAL_PATH = ROOT / "data" / "raw" / "2-Referentiels-Ateliers-Michel.xlsx"
 
 def _produits():
     return load_referential(REFERENTIAL_PATH).produits
+
+
+def test_normalize_unifies_curly_and_straight_apostrophes():
+    """Many phone keyboards/autocorrect default to a curly apostrophe in
+    French (e.g. "chiffre d'affaires" with U+2019) -- a pattern or stored
+    string written with a plain straight "'" must still match it, or
+    anything matched by substring against normalize()'s output (entity
+    lookup, aggregate-query patterns) silently fails on real user input."""
+    assert normalize("chiffre d\u2019affaires") == normalize("chiffre d'affaires")
+    assert normalize("d\u2018accord") == normalize("d'accord")
 
 
 def test_knowledge_graph_add_node_is_idempotent():
