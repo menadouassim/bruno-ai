@@ -1,0 +1,9 @@
+.git
+.env
+data/mutable/
+web/
+tests/
+docs/
+*.pyc
+__pycache__/
+.pytest_cache/

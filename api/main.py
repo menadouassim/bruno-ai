@@ -37,15 +37,20 @@ REFERENTIAL_PATH = ROOT / "data" / "raw" / "2-Referentiels-Ateliers-Michel.xlsx"
 
 app = FastAPI(title="Ateliers Michel -- API copilote", version="0.1.0")
 
-# The admin dashboard (web/, a separate Next.js dev server) calls this API
-# from a different origin. `npm run dev` picks whatever port 3000+N is free,
-# and on a dev machine running other projects that's rarely actually 3000 --
-# a fixed port here would silently break every call from the browser the
-# moment something else is squatting it. Regex-match any localhost port for
-# local dev; a real deploy should replace this with the actual deployed
-# frontend's fixed origin instead.
+# The admin dashboard (web/, a separate Next.js dev server locally, a
+# deployed Vercel site in production) calls this API from a different
+# origin. Locally, `npm run dev` picks whatever port 3000+N is free, and on
+# a dev machine running other projects that's rarely actually 3000 -- a
+# fixed port here would silently break every call from the browser the
+# moment something else is squatting it, so local dev always matches any
+# localhost port via regex. In production, ALLOWED_ORIGIN (the real
+# deployed frontend's fixed origin, e.g. https://foo.vercel.app) is added
+# on top -- set via an env var, not hardcoded, since that URL doesn't exist
+# until the frontend is actually deployed.
+_allowed_origins = [os.environ["ALLOWED_ORIGIN"]] if os.getenv("ALLOWED_ORIGIN") else []
 app.add_middleware(
     CORSMiddleware,
+    allow_origins=_allowed_origins,
     allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
     allow_methods=["*"],
     allow_headers=["*"],
