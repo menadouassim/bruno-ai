@@ -73,7 +73,7 @@ def get_devis_graph(devis_id: str):
         liens.append({
             "relation": edge.relation,
             "confiance": edge.confidence,
-            "element_lie": {"id": other.id, "type": other.type} if other else None,
+            "element_lie": {"id": other.id, "type": other.type, "label": other.label} if other else None,
             "source": edge.source_file,
             "note": edge.note,
         })

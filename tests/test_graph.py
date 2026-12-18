@@ -23,6 +23,31 @@ def test_knowledge_graph_add_node_is_idempotent():
     assert graph.node("a").data["nom"] == "A"
 
 
+def test_node_label_picks_the_right_field_per_type_and_falls_back_to_id():
+    """Every node must have a human-readable label -- before this, every
+    consumer (the /devis/{id}/graph route included) only ever got back a
+    bare id/type, with no name, forcing callers to separately fetch and
+    re-guess which field is the readable one per type."""
+    graph = KnowledgeGraph()
+    graph.add_node("client:x", "Client", {"nom": "Mme Pasquier"}, "s.json")
+    assert graph.node("client:x").label == "Mme Pasquier"
+
+    graph.add_node("produit:y", "ProduitCatalogue", {"designation": "Fenêtre alu"}, "s.json")
+    assert graph.node("produit:y").label == "Fenêtre alu"
+
+    # Facture can come from two different sources with different schemas --
+    # must use whichever field is actually present.
+    graph.add_node("facture:a", "Facture", {"ecriture_libelle": "Fact Pasquier"}, "s.json")
+    assert graph.node("facture:a").label == "Fact Pasquier"
+    graph.add_node("facture:b", "Facture", {"fournisseur": "Point P"}, "s.json")
+    assert graph.node("facture:b").label == "Point P"
+
+    # Unknown type or missing field: falls back to the node's own id, never
+    # crashes and never silently returns an empty label.
+    graph.add_node("mystere:z", "TypeInconnu", {}, "s.json")
+    assert graph.node("mystere:z").label == "mystere:z"
+
+
 def test_links_for_returns_edges_from_either_direction():
     graph = KnowledgeGraph()
     graph.add_node("a", "Devis", {}, "src.json")

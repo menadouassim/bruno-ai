@@ -31,6 +31,7 @@ class Node:
     type: str
     data: dict
     source_file: str
+    label: str = ""
 
 
 @dataclass
@@ -43,6 +44,32 @@ class Edge:
     note: str = ""
 
 
+# Which field actually carries a human-readable name, per node type -- the
+# same data this module's callers (and any future one, e.g. a graph viewer)
+# would otherwise have to re-guess themselves. A type can list more than one
+# candidate field because it's built from more than one source with
+# different schemas (Facture from comptabilite.json has "ecriture_libelle";
+# from factures_fournisseurs.json it has "fournisseur" instead).
+_LABEL_FIELDS_BY_TYPE = {
+    "Client": ("nom",), "Devis": ("client",), "Chantier": ("client",),
+    "ProduitCatalogue": ("designation",), "Fournisseur": ("nom",),
+    "RegleTva": ("categorie_regle",), "AccordCadre": ("fournisseur",),
+    "NoteChantier": ("dossier",), "Facture": ("ecriture_libelle", "fournisseur"),
+    "Anomalie": ("motif",),
+}
+
+
+def _node_label(type_, data, node_id):
+    """A short, human-readable display name for a node. Falls back to the
+    node's own id when no candidate field is present or the type is
+    unrecognized -- never crashes on an unexpected shape."""
+    for field in _LABEL_FIELDS_BY_TYPE.get(type_, ()):
+        value = data.get(field) if isinstance(data, dict) else None
+        if value:
+            return str(value)
+    return node_id
+
+
 class KnowledgeGraph:
     """Plain in-memory graph: a dict of nodes and a list of edges."""
 
@@ -53,7 +80,8 @@ class KnowledgeGraph:
     def add_node(self, node_id, type_, data, source_file):
         if node_id in self.nodes:
             return self.nodes[node_id]
-        node = Node(id=node_id, type=type_, data=data, source_file=source_file)
+        node = Node(id=node_id, type=type_, data=data, source_file=source_file,
+                    label=_node_label(type_, data, node_id))
         self.nodes[node_id] = node
         return node
 
