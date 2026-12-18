@@ -1,0 +1,1556 @@
+{
+  "D2026-001": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucune fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-002": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspondance exacte avec porte d'entrée alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Pas de volet battant bois dans le catalogue (seuls volets roulants)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-003": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Aucun produit du catalogue ne correspond à une fenêtre bois à 2 vantaux",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à la fenêtre PVC à 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-004": {
+    "items": [
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé électrique du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucun produit fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue, description proche",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-005": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-006": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la catégorie Baies Vitrées – Baie coulissante alu (le catalogue ne précise pas la dimension, mais le type correspond).",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des fenêtres alu à 2 vantaux, aucune fenêtre alu à 1 vantail.",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-007": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Pas de volet battant bois dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond au volet roulant motorisé électrique du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-008": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-009": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte du libellé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-010": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-011": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-012": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-013": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Aucun produit bois à 2 vantaux dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, pas de volets battants",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-014": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucun produit alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à Fenêtre PVC 2 vantaux profil Elegant ThermoFibra",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-015": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspondance exacte avec la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspondance exacte avec la porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-016": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-017": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspondance exacte du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Volet roulant motorisé, correspond au produit électrique du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-018": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la porte‑fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante aluminium du catalogue (largeur non précisée)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "devis_Pasquier_5.pdf"
+      },
+      {
+        "item_text": "Pose et dépose",
+        "produit_reference": null,
+        "raison": "Prestation, aucun produit du catalogue correspondant",
+        "source_file": "devis_Pasquier_5.pdf"
+      }
+    ]
+  },
+  "D2026-019": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-020": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte avec la référence PVC-FEN-CONF-04",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Description trop générique, plusieurs références bois (CHENE, MELÉZE) disponibles -> ambiguïté",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-021": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Libellé 'Baie coulissante alu' correspond à l'article catalogue KL-BAIE-ALU-02",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Libellé 'Porte-fenêtre PVC' correspond à l'article catalogue PVC-PORTE-FEN-05",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-022": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-023": {
+    "items": [
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé électrique du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-024": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-025": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à la fenêtre PVC 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé électrique du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-026": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Produit non présent dans le catalogue (volet battant bois absent)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond au volet roulant motorisé électrique du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Produit non présent dans le catalogue (volet battant bois absent)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond au volet roulant motorisé électrique du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-027": {
+    "items": [
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Aucun volet battant bois dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-028": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-029": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte avec la fenêtre PVC 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-030": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": "BOIS-FEN-CHENE-06",
+        "raison": "Correspond à une fenêtre bois du catalogue (BOIS-FEN-CHENE-06); le nombre de vantaux n'est pas précisé mais le type correspond",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-031": {
+    "items": [
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-032": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à la fenêtre PVC 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Aucun volet battant bois dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-033": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la Baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée alu du catalogue (KL-PORTE-ALU-03)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-034": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Produit non présent dans le catalogue (seuls volets roulants sont listés)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Produit non présent dans le catalogue (seuls volets roulants sont listés)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-035": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucun produit de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-036": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 (porte-fenêtre PVC 2 vantaux)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à la référence PVC-FEN-CONF-04 (fenêtre PVC 2 vantaux)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-037": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois n'est présent.",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-038": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-039": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-040": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond au volet roulant électrique du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-041": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à une baie coulissante en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucun produit alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, pas de volet battant bois",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-042": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspondance exacte avec porte d'entrée alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspondance avec volet roulant motorisé (électrique) du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucun produit alu à 1 vantail n'est présent dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-043": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucun produit de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-044": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Catalogue only contains volets roulants, no volet battant bois",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Corresponds to PVC porte-fenêtre 2 vantaux in catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": "BOIS-FEN-CHENE-06",
+        "raison": "Corresponds to wood window entry in catalogue (BOIS-FEN-CHENE-06)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-045": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Aucun produit bois avec 2 vantaux spécifié dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-046": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte du libellé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-047": {
+    "items": [
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-048": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose pas de fenêtre bois à 2 vantaux",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-049": {
+    "items": [
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-050": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-051": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-052": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspondance exacte avec le produit porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspondance exacte avec le produit porte d'entrée alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-053": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose pas de fenêtre bois à 2 vantaux",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-054": {
+    "items": [
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-055": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-056": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre bois à 2 vantaux dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, pas de volet battant bois",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspondance avec porte d'entrée alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-057": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-058": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la catégorie Baies Vitrées – Baie coulissante alu (le catalogue ne précise pas la dimension, mais le type correspond).",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des fenêtres alu à 2 vantaux, aucune fenêtre alu à 1 vantail.",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-059": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-060": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte avec la fenêtre PVC 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspondance avec la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspondance avec le volet roulant motorisé (électrique) du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-061": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-062": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose pas de fenêtre bois à 2 vantaux",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-063": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Pas de volet battant dans le catalogue, seuls des volets roulants sont listés",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Aucune fenêtre bois avec 2 vantaux n'est présente dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé (électrique) du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-064": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-065": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, pas de volet battant bois",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-066": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois n'est présent.",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-067": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-068": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte du libellé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-069": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucun produit fenetre alu 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-070": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante 2 vantaux alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à la fenêtre PVC 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-071": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Aucun produit bois à 2 vantaux dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucun produit alu à 1 vantail de type fenêtre dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-072": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-073": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante 2 vantaux alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-074": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à la fenêtre PVC à 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucune fenêtre alu à 1 vantail n'est présente dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-075": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Pas de volet battant dans le catalogue (seuls volets roulants)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-076": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée en aluminium du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Aucune fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-077": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Pas de volet battant dans le catalogue, seuls des volets roulants sont listés",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-078": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois n'est présent.",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-079": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, pas de volet battant bois",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-080": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-081": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Aucun produit bois avec 2 vantaux n'est présent dans le catalogue.",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond au volet roulant motorisé du catalogue.",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-082": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": "BOIS-FEN-CHENE-06",
+        "raison": "Correspond à une fenêtre bois du catalogue (BOIS-FEN-CHENE-06)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la porte-fenêtre PVC du catalogue (PVC-PORTE-FEN-05)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-083": {
+    "items": [
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à la fenêtre PVC 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-084": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte avec la fenêtre PVC 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Volet roulant motorisé (électrique) présent dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-085": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-086": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-087": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Aucun produit bois à 2 vantaux dans le catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspond à Fenêtre PVC 2 vantaux du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à Porte-fenêtre PVC du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-088": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "No matching product; catalog only includes rolling shutters, not wooden swing shutters",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Matches aluminium entrance door (KL-PORTE-ALU-03) in catalog",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-089": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-090": {
+    "items": [
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-091": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte du libellé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-092": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose pas de fenêtre bois à 2 vantaux",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-093": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte du libellé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-094": {
+    "items": [
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte du libellé du catalogue",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-095": {
+    "items": [
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "data/raw/01-Tableurs-de-Bruno/SUIVI DEVIS 2026 v3 FINAL (2).xlsx"
+      }
+    ]
+  },
+  "D2026-099": {
+    "items": [
+      {
+        "item_text": "Volet battant bois",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose que des volets roulants, aucun volet battant en bois n'est présent.",
+        "source_file": "devis_Pasquier_3.pdf"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "devis_Pasquier_3.pdf"
+      },
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "devis_Pasquier_3.pdf"
+      },
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "devis_Pasquier_3.pdf"
+      },
+      {
+        "item_text": "Pose et dépose",
+        "produit_reference": null,
+        "raison": "Prestation, aucun produit du catalogue correspondant",
+        "source_file": "devis_Pasquier_3.pdf"
+      }
+    ]
+  },
+  "D98": {
+    "items": [
+      {
+        "item_text": "Fenêtre alu 1 vantail",
+        "produit_reference": null,
+        "raison": "Pas de fenêtre alu à 1 vantail dans le catalogue",
+        "source_file": "devis_Saint-Sylvain_4.pdf"
+      },
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose pas de fenêtre bois à 2 vantaux",
+        "source_file": "devis_Saint-Sylvain_4.pdf"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "devis_Saint-Sylvain_4.pdf"
+      },
+      {
+        "item_text": "Pose et dépose",
+        "produit_reference": null,
+        "raison": "Prestation, aucun produit du catalogue correspondant",
+        "source_file": "devis_Saint-Sylvain_4.pdf"
+      }
+    ]
+  },
+  "DV90": {
+    "items": [
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose pas de fenêtre bois à 2 vantaux",
+        "source_file": "devis_Tilleuls_1.pdf"
+      },
+      {
+        "item_text": "Fenêtre PVC 2 vantaux",
+        "produit_reference": "PVC-FEN-CONF-04",
+        "raison": "Correspondance exacte du libellé du catalogue",
+        "source_file": "devis_Tilleuls_1.pdf"
+      },
+      {
+        "item_text": "Porte-fenêtre PVC",
+        "produit_reference": "PVC-PORTE-FEN-05",
+        "raison": "Correspond à la référence PVC-PORTE-FEN-05 du catalogue (porte-fenêtre PVC)",
+        "source_file": "devis_Tilleuls_1.pdf"
+      },
+      {
+        "item_text": "Pose et dépose",
+        "produit_reference": null,
+        "raison": "Prestation, aucun produit du catalogue correspondant",
+        "source_file": "devis_Tilleuls_1.pdf"
+      }
+    ]
+  },
+  "DV31": {
+    "items": [
+      {
+        "item_text": "Porte d'entrée alu",
+        "produit_reference": "KL-PORTE-ALU-03",
+        "raison": "Correspond à la porte d'entrée monobloc alu du catalogue",
+        "source_file": "devis_Tilleuls_2.pdf"
+      },
+      {
+        "item_text": "Fenêtre bois 2 vantaux",
+        "produit_reference": null,
+        "raison": "Le catalogue ne propose pas de fenêtre bois à 2 vantaux",
+        "source_file": "devis_Tilleuls_2.pdf"
+      },
+      {
+        "item_text": "Baie coulissante alu 240",
+        "produit_reference": "KL-BAIE-ALU-02",
+        "raison": "Correspond à la baie coulissante alu du catalogue (KL-BAIE-ALU-02)",
+        "source_file": "devis_Tilleuls_2.pdf"
+      },
+      {
+        "item_text": "Volet roulant électrique",
+        "produit_reference": "VR-ELEC-SOMFY-09",
+        "raison": "Correspond à le volet roulant motorisé du catalogue",
+        "source_file": "devis_Tilleuls_2.pdf"
+      },
+      {
+        "item_text": "Pose incluse ?",
+        "produit_reference": null,
+        "raison": "Il s'agit d'une prestation (pose) et non d'un produit du catalogue.",
+        "source_file": "devis_Tilleuls_2.pdf"
+      }
+    ]
+  }
+}
