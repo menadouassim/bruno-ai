@@ -4,7 +4,9 @@
 # but this file is written by hand so `fly deploy` can be run directly
 # without the interactive launch wizard.
 app = "bruno-ai-backend"
-primary_region = "cdg"  # Paris -- closest to this business's real location
+# Paris (cdg) isn't a currently available Fly.io region -- Frankfurt (fra)
+# is the closest real option to this business's location.
+primary_region = "fra"
 
 [build]
 

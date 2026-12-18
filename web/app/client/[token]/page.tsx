@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import { TriangleAlert } from "lucide-react";
 import {
   ApiError,
@@ -10,6 +11,7 @@ import { ConfidenceBadge } from "@/components/confidence-badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
+import { Skeleton } from "@/components/ui/skeleton";
 import { AccepterDevis } from "./accept-devis";
 
 // Same relations as the admin devis page (web/app/admin/devis/[id]/page.tsx)
@@ -96,7 +98,7 @@ function resolve(data: Record<string, unknown>, ...keys: string[]): unknown {
   return null;
 }
 
-export default async function ClientDevisPage({
+async function ClientDevisContent({
   params,
 }: {
   params: Promise<{ token: string }>;
@@ -238,5 +240,27 @@ export default async function ClientDevisPage({
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+function ClientDevisSkeleton() {
+  return (
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-5 w-40" />
+      <Skeleton className="h-36 w-full" />
+      <Skeleton className="h-48 w-full" />
+    </div>
+  );
+}
+
+export default function ClientDevisPage({
+  params,
+}: {
+  params: Promise<{ token: string }>;
+}) {
+  return (
+    <Suspense fallback={<ClientDevisSkeleton />}>
+      <ClientDevisContent params={params} />
+    </Suspense>
   );
 }
