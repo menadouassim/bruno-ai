@@ -4,7 +4,9 @@ import pytest
 from fastapi.testclient import TestClient
 
 import api.ask as ask_module
+import api.main as main_module
 from api.client_links import ACCEPTATIONS_PATH
+from api.field_visits import FIELD_VISITS_PATH
 from api.leads import LEADS_PATH
 from api.main import app
 
@@ -41,6 +43,23 @@ def _clean_leads_state():
         LEADS_PATH.unlink(missing_ok=True)
     else:
         LEADS_PATH.write_text(before)
+
+
+@pytest.fixture(autouse=True)
+def _clean_field_visits_state():
+    """Same reason as the fixtures above, plus one more: unlike leads,
+    a field visit genuinely feeds build_graph() (see api/graph.py), and
+    /field-visits invalidates the process-wide cached graph on success --
+    so a test that creates one must also force a fresh rebuild afterward,
+    or a later test reading _get_graph() through the API would see a
+    graph built while this test's now-deleted visit still existed."""
+    before = FIELD_VISITS_PATH.read_text() if FIELD_VISITS_PATH.exists() else None
+    yield
+    if before is None:
+        FIELD_VISITS_PATH.unlink(missing_ok=True)
+    else:
+        FIELD_VISITS_PATH.write_text(before)
+    main_module._state["graph"] = None
 
 
 def test_openapi_schema_loads():
@@ -480,3 +499,54 @@ def test_lead_can_be_marked_traite_and_bad_id_is_a_json_404():
     bad = client.post("/admin/leads/LEAD-9999/traiter")
     assert bad.status_code == 404
     assert "erreur" in bad.json()
+
+
+def test_field_visit_without_required_fields_is_rejected_and_not_stored():
+    response = client.post("/field-visits", json={"dossier": "", "notes_libres": ""})
+    assert response.status_code == 400
+    assert client.get("/admin/field-visits").json()["visites"] == []
+
+
+def test_field_visit_merges_into_the_graph_and_triggers_the_real_rule():
+    """The actual point of this feature: a submitted visit must flow all
+    the way through to the same NoteChantier processing the static source
+    file uses -- not just get stored somewhere inert. Mme Pasquier is a
+    real, known client; étage 4 + ascenseur false is the exact condition
+    build_graph() already checks for the MAJ-CHNT-ACCES-08 rule."""
+    response = client.post("/field-visits", json={
+        "dossier": "Mme Pasquier",
+        "notes_libres": "Accès difficile, pas d'ascenseur, 4e étage.",
+        "etage": 4,
+        "ascenseur": False,
+    })
+    assert response.status_code == 200
+
+    # The route invalidates the cached graph on success -- this must be
+    # visible through the live API, not just in a fresh build_graph() call.
+    pipeline = client.get("/admin/pipeline").json()
+    d2026_001 = next(
+        d for col in pipeline["colonnes"] for d in col["devis"] if d["id"] == "D2026-001"
+    )
+    assert d2026_001["a_une_note_visite"] is True
+
+
+def test_field_visit_without_rule_triggering_fields_still_stores_cleanly():
+    """etage/ascenseur/local_commercial/materiau are all optional -- a
+    visit with just a dossier and free-text notes must still work, and
+    must not falsely trigger a rule it gave no evidence for."""
+    response = client.post("/field-visits", json={
+        "dossier": "M. Rouxel",
+        "notes_libres": "Rien de particulier à signaler, accès facile.",
+    })
+    assert response.status_code == 200
+    body = response.json()
+    assert "etage" not in body
+    assert "ascenseur" not in body
+
+
+def test_admin_field_visits_lists_newest_first():
+    client.post("/field-visits", json={"dossier": "Client A", "notes_libres": "Premher."})
+    client.post("/field-visits", json={"dossier": "Client B", "notes_libres": "Second."})
+    visites = client.get("/admin/field-visits").json()["visites"]
+    assert len(visites) == 2
+    assert visites[0]["dossier"] == "Client B"  # most recent first

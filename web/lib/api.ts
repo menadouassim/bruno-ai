@@ -224,3 +224,27 @@ export type Lead = {
 export function demanderDevis(input: DemandeDevisInput): Promise<Lead> {
   return request<Lead>("/leads", { method: "POST", body: JSON.stringify(input) });
 }
+
+export type VisiteTerrainInput = {
+  dossier: string;
+  notes_libres: string;
+  etage?: number | null;
+  ascenseur?: boolean | null;
+  local_commercial_au_rez_de_chaussee?: boolean | null;
+  materiau_existant_a_deposer?: string;
+};
+
+export type VisiteTerrainRecord = {
+  dossier: string;
+  texte_source: string;
+  source: string;
+  recu_le: string;
+  etage?: number;
+  ascenseur?: boolean;
+  local_commercial_au_rez_de_chaussee?: boolean;
+  menuiseries?: { materiau_existant: string; depose_note_source: string }[];
+};
+
+export function creerVisiteTerrain(input: VisiteTerrainInput): Promise<VisiteTerrainRecord> {
+  return request<VisiteTerrainRecord>("/field-visits", { method: "POST", body: JSON.stringify(input) });
+}

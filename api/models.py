@@ -36,3 +36,12 @@ class DemandeDevis(BaseModel):
     description: str
     telephone: str = ""
     email: str = ""
+
+
+class VisiteTerrain(BaseModel):
+    dossier: str
+    notes_libres: str
+    etage: int | None = None
+    ascenseur: bool | None = None
+    local_commercial_au_rez_de_chaussee: bool | None = None
+    materiau_existant_a_deposer: str = ""
