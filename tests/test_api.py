@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 import api.ask as ask_module
 from api.client_links import ACCEPTATIONS_PATH
+from api.leads import LEADS_PATH
 from api.main import app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -27,6 +28,19 @@ def _clean_acceptations_state():
         ACCEPTATIONS_PATH.unlink(missing_ok=True)
     else:
         ACCEPTATIONS_PATH.write_text(before)
+
+
+@pytest.fixture(autouse=True)
+def _clean_leads_state():
+    """Same reason as _clean_acceptations_state above: every /leads test
+    writes real state to a gitignored file that must not leak between
+    test runs or into what a human sees when opening the dashboard."""
+    before = LEADS_PATH.read_text() if LEADS_PATH.exists() else None
+    yield
+    if before is None:
+        LEADS_PATH.unlink(missing_ok=True)
+    else:
+        LEADS_PATH.write_text(before)
 
 
 def test_openapi_schema_loads():
@@ -415,3 +429,54 @@ def test_admin_pipeline_client_signals_are_client_level_not_devis_level():
         d for col in colonnes for d in col["devis"] if d["id"] == "D2026-001"
     )
     assert d2026_001["a_une_facture"] is True  # Mme Pasquier has 11 real invoices
+
+
+def test_lead_submission_valid_is_stored_and_listed():
+    response = client.post("/leads", json={
+        "nom": "M. Durand", "ville": "Angers",
+        "description": "Je voudrais changer mes fenêtres du salon, elles sont très vieilles.",
+        "telephone": "06 12 34 56 78",
+    })
+    assert response.status_code == 200
+    body = response.json()
+    assert body["id"] == "LEAD-0001"
+    assert body["statut"] == "nouveau"
+
+    admin_view = client.get("/admin/leads").json()
+    assert len(admin_view["leads"]) == 1
+    assert admin_view["leads"][0]["id"] == "LEAD-0001"
+
+
+def test_lead_submission_without_any_contact_info_is_rejected():
+    """The one public write path in this project -- must reject a request
+    with no way to call the prospect back, not silently store it."""
+    response = client.post("/leads", json={
+        "nom": "M. Sans Contact", "ville": "Nantes",
+        "description": "Un projet quelconque assez long pour passer la validation",
+    })
+    assert response.status_code == 400
+    assert "contact" in response.json()["erreur"]
+    assert client.get("/admin/leads").json()["leads"] == []  # never stored
+
+
+def test_lead_submission_with_short_description_is_rejected():
+    response = client.post("/leads", json={
+        "nom": "M. Court", "ville": "Angers", "description": "oui",
+        "email": "test@example.com",
+    })
+    assert response.status_code == 400
+    assert "description" in response.json()["erreur"]
+
+
+def test_lead_can_be_marked_traite_and_bad_id_is_a_json_404():
+    client.post("/leads", json={
+        "nom": "Mme Test", "ville": "Angers", "description": "Un vrai projet de fenêtres",
+        "email": "mme.test@example.com",
+    })
+    response = client.post("/admin/leads/LEAD-0001/traiter")
+    assert response.status_code == 200
+    assert response.json()["statut"] == "traite"
+
+    bad = client.post("/admin/leads/LEAD-9999/traiter")
+    assert bad.status_code == 404
+    assert "erreur" in bad.json()

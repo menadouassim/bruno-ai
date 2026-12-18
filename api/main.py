@@ -23,7 +23,8 @@ from api.client_links import (
     token_for_devis, using_insecure_dev_secret,
 )
 from api.graph import build_graph
-from api.models import DecisionPreDevis, DemandePrix, LigneDevisDemande
+from api.leads import create_lead, list_leads, mark_lead_traite, validate_lead
+from api.models import DecisionPreDevis, DemandeDevis, DemandePrix, LigneDevisDemande
 from api.pricing import LigneDemandee, SimulateurPrix
 from api.referential import load_referential
 from api.pipeline import compute_pipeline
@@ -359,3 +360,35 @@ def valider_pre_devis(decision: DecisionPreDevis):
         "horodatage": datetime.now(timezone.utc).isoformat(),
         "avertissement": "Decision enregistree dans cette reponse uniquement -- aucun stockage persistant dans cette version.",
     }
+
+
+@app.post("/leads")
+def demander_devis(demande: DemandeDevis):
+    """Public, unauthenticated: the actual first step of the real business
+    process ("a client visits the website") that had no presence in this
+    app at all before -- every other write path here reacts to data that
+    already exists somewhere (a client accepting a devis that was already
+    created from the business's own spreadsheets). A lead is genuinely new,
+    so it needs real validation before being stored (see api/leads.py)."""
+    errors = validate_lead(demande.nom, demande.ville, demande.description,
+                            demande.telephone, demande.email)
+    if errors:
+        raise HTTPException(status_code=400, detail=errors)
+    return create_lead(demande.nom, demande.ville, demande.description,
+                        demande.telephone, demande.email)
+
+
+@app.get("/admin/leads")
+def get_admin_leads():
+    """New quote requests from the public form, newest first -- the owner's
+    view of the one part of the pipeline that starts before any devis
+    exists at all."""
+    return {"leads": list_leads()}
+
+
+@app.post("/admin/leads/{lead_id}/traiter")
+def post_admin_lead_traite(lead_id: str):
+    lead = mark_lead_traite(lead_id)
+    if lead is None:
+        raise HTTPException(status_code=404, detail=f"Demande '{lead_id}' introuvable")
+    return lead

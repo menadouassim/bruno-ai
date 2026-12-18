@@ -28,3 +28,11 @@ class DecisionPreDevis(BaseModel):
 class ErreurJson(BaseModel):
     erreur: str
     detail: str = ""
+
+
+class DemandeDevis(BaseModel):
+    nom: str
+    ville: str
+    description: str
+    telephone: str = ""
+    email: str = ""
