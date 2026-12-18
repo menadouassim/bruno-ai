@@ -1,0 +1,30 @@
+"""The JSON contract shared between this API and the data/pricing modules.
+
+Plain pydantic models, no business logic here -- see api/graph.py and
+api/pricing.py for that. Amounts stay as the currency unit each source module
+already produced (this project mixes cents and euros across modules by
+design -- see plan.md's common rules -- callers must check which a given
+field is; it is never silently converted here).
+"""
+
+from pydantic import BaseModel
+
+
+class LigneDevisDemande(BaseModel):
+    reference: str
+    quantite: int = 1
+
+
+class DemandePrix(BaseModel):
+    lignes: list[LigneDevisDemande]
+
+
+class DecisionPreDevis(BaseModel):
+    devis_id: str
+    decision: str  # "valide" ou "rejete"
+    commentaire: str = ""
+
+
+class ErreurJson(BaseModel):
+    erreur: str
+    detail: str = ""
