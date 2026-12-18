@@ -155,6 +155,21 @@ def _match_client_for_libelle(libelle, client_keys_connus):
     return matches[0] if len(matches) == 1 else None
 
 
+def _match_client_by_tokens(name, client_keys_connus):
+    """Finds which known client a short name (e.g. a chantier note's "dossier"
+    field, "SCI Tilleuls") refers to, by word-token subset rather than plain
+    substring -- a note's short name can omit a word the client's full key
+    has ("SCI Tilleuls" vs. the real "sci les tilleuls"). Returns the client
+    key only if exactly one known client's tokens are a superset of the
+    name's tokens."""
+    name_tokens = set(re.findall(r"[a-z]+", normalize(name)))
+    matches = [
+        ck for ck in client_keys_connus
+        if name_tokens and name_tokens <= set(re.findall(r"[a-z]+", normalize(ck)))
+    ]
+    return matches[0] if len(matches) == 1 else None
+
+
 def _link_devis_to_product(graph, devis_id, description, produits, source_file):
     """Loose keyword match from free-text devis description to catalog products.
     Always marked a_verifier: a text match is never treated as a confirmed id.
@@ -231,6 +246,58 @@ def build_graph(prepared_dir, referential_path):
             client_id = _add_client(graph, pose["client_key"], pose["client"], pose["source_file"])
             if client_id:
                 graph.add_edge(chantier_id, client_id, "POUR", "certain", pose["source_file"])
+
+    notes_chantier = _load_json(prepared_dir / "notes_chantier.json")
+    if notes_chantier:
+        client_keys_connus = {
+            node.id.split(":", 1)[1] for node in graph.nodes.values() if node.type == "Client"
+        }
+        for chantier_note in notes_chantier["chantiers"]:
+            note_id = f"note_chantier:{Path(chantier_note['source']).stem}"
+            graph.add_node(note_id, "NoteChantier", chantier_note, chantier_note["source"])
+
+            client_key = _match_client_by_tokens(chantier_note["dossier"], client_keys_connus)
+            if client_key:
+                graph.add_edge(
+                    note_id, f"client:{client_key}", "CONCERNE_PROBABLEMENT",
+                    "a_verifier", chantier_note["source"],
+                    note=f"nom de dossier '{chantier_note['dossier']}' rapproché du client",
+                )
+
+            # These fields are chantier/job-level facts (floor, commercial use,
+            # old-frame removal) -- never a product's -- which is why no
+            # produit->regle edge (see SOUMIS_A_LA_REGLE above) could ever
+            # reach the RGE rules that depend on them.
+            if chantier_note.get("etage") is not None and chantier_note["etage"] >= 2 \
+                    and chantier_note.get("ascenseur") is False:
+                graph.add_edge(
+                    note_id, "regle:MAJ-CHNT-ACCES-08", "DECLENCHE_LA_REGLE",
+                    "certain", chantier_note["source"],
+                    note=f"étage {chantier_note['etage']}, ascenseur: non",
+                )
+
+            if chantier_note.get("local_commercial_au_rez_de_chaussee") is True:
+                graph.add_edge(
+                    note_id, "regle:TVA-NEUF-AGENC-06", "DECLENCHE_LA_REGLE",
+                    "certain", chantier_note["source"],
+                    note="local commercial au rez-de-chaussée",
+                )
+
+            for menuiserie in chantier_note.get("menuiseries", []):
+                depose_note_norm = normalize(menuiserie.get("depose_note_source") or "")
+                if menuiserie.get("materiau_existant") and "depose" in depose_note_norm:
+                    # Confirms an old material being removed and a "dépose"
+                    # note, but not the rule's full written condition ("ancien
+                    # dormant ... scellé dans la maçonnerie") -- a_verifier,
+                    # not certain, since that part is never confirmed here.
+                    graph.add_edge(
+                        note_id, "regle:MAJ-CHNT-DEPOSE-07", "DECLENCHE_PROBABLEMENT_LA_REGLE",
+                        "a_verifier", chantier_note["source"],
+                        note=(f"ancien matériau '{menuiserie['materiau_existant']}' + note "
+                              f"'{menuiserie.get('depose_note_source')}' -- condition complète "
+                              "(scellé dans la maçonnerie) non confirmée ici"),
+                    )
+                    break  # one trigger per note is enough
 
     anciens_devis = _load_json(prepared_dir / "anciens_devis.json")
     if anciens_devis:

@@ -2,7 +2,7 @@ from pathlib import Path
 
 from api.graph import (
     KnowledgeGraph, build_graph, _link_devis_to_product, _split_description_items,
-    _match_client_for_libelle,
+    _match_client_for_libelle, _match_client_by_tokens,
 )
 from api.referential import load_referential
 
@@ -148,3 +148,46 @@ def test_factures_link_to_a_client_against_real_comptabilite_data():
     connected = {e.from_id for e in graph.edges if e.relation == "CONCERNE_PROBABLEMENT"}
     isolated = [n.id for n in facture_nodes if n.id not in connected]
     assert isolated == [], f"these Facture nodes have no client link: {isolated}"
+
+
+def test_match_client_by_tokens_handles_a_missing_word():
+    """A chantier note's short "dossier" name can omit a word the client's
+    real key has (the real client is "sci les tilleuls", the note just says
+    "SCI Tilleuls") -- a plain substring check fails here, token-subset
+    must not."""
+    client_keys = {"sci les tilleuls", "mme pasquier", "m. rouxel"}
+    assert _match_client_by_tokens("SCI Tilleuls", client_keys) == "sci les tilleuls"
+    assert _match_client_by_tokens("Pasquier", client_keys) == "mme pasquier"
+    assert _match_client_by_tokens("Client Inconnu", client_keys) is None
+
+
+def test_notes_chantier_connect_the_job_level_rge_rules():
+    """data/prepared/notes_chantier.json was extracted by the pipeline but
+    never loaded by build_graph() at all -- RegleTva nodes for job-level
+    conditions (floor/elevator, commercial premises, old-frame removal)
+    stayed isolated not because the data didn't exist, but because this
+    file was never read. After the fix: the real "Pasquier" note (etage=3,
+    ascenseur=false) must trigger MAJ-CHNT-ACCES-08 as "certain" (a direct
+    structured-field match, not a guess), and the real "SCI Tilleuls" note
+    (local_commercial_au_rez_de_chaussee=true) must trigger
+    TVA-NEUF-AGENC-06, also "certain". MAJ-CHNT-CENTRE-09 (hyper-centre/ABF)
+    has zero supporting evidence anywhere in these notes and must stay
+    isolated -- not force-connected just to close the gap."""
+    if not PREPARED_DIR.exists() or not REFERENTIAL_PATH.exists():
+        return
+    graph = build_graph(PREPARED_DIR, REFERENTIAL_PATH)
+    note_chantier_nodes = [n for n in graph.nodes.values() if n.type == "NoteChantier"]
+    assert len(note_chantier_nodes) == 4
+
+    acces_edges = [e for e in graph.edges if e.to_id == "regle:MAJ-CHNT-ACCES-08"]
+    assert len(acces_edges) == 1
+    assert acces_edges[0].from_id == "note_chantier:note_02"
+    assert acces_edges[0].confidence == "certain"
+
+    agenc_edges = [e for e in graph.edges if e.to_id == "regle:TVA-NEUF-AGENC-06"]
+    assert len(agenc_edges) == 1
+    assert agenc_edges[0].from_id == "note_chantier:note_03"
+    assert agenc_edges[0].confidence == "certain"
+
+    connected = {e.from_id for e in graph.edges} | {e.to_id for e in graph.edges}
+    assert "regle:MAJ-CHNT-CENTRE-09" not in connected
