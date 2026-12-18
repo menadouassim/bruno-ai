@@ -120,7 +120,19 @@ def test_valider_pre_devis_happy_path():
     assert response.json()["decision"] == "valide"
 
 
-def test_ask_with_no_known_entity_is_honest_without_calling_llm():
+def test_ask_with_no_known_entity_is_honest_without_calling_llm(monkeypatch):
+    """A genuinely unrelated question must still reach the honest
+    NO_ENTITY_MESSAGE without ever calling the answer-generation LLM
+    (_call_groq) -- that invariant holds. It DOES now legitimately reach the
+    aggregate-classification LLM as a last-resort check (see
+    _match_aggregate_query_via_llm) since no fast pattern or entity matched
+    either -- mocked here to return "aucune" so this stays a fast,
+    deterministic test instead of a real (and, confirmed live, sometimes
+    slow/retried) network call."""
+    def boom(*_args, **_kwargs):
+        raise AssertionError("the answer-generation LLM must never be called here")
+    monkeypatch.setattr(ask_module, "_call_groq", boom)
+    monkeypatch.setattr(ask_module, "_call_groq_classify", lambda question, prompt: "aucune")
     response = client.post("/ask", json={"question": "Quelle est la météo à Paris demain ?"})
     assert response.status_code == 200
     body = response.json()
@@ -157,6 +169,38 @@ def test_ask_aggregate_devis_signes_is_honest_about_unknown_status(monkeypatch):
     reponse = response.json()["reponse"]
     assert "signés" in reponse
     assert "inconnu" in reponse  # must not pretend every devis has a known status
+
+
+def test_ask_biggest_invoice_is_distinct_from_biggest_devis_and_total_revenue(monkeypatch):
+    """A devis is a quote (maybe never paid); the total-revenue handler sums
+    every invoice; this one reports the single largest invoice -- all three
+    must stay genuinely distinct, not silently answer the same question."""
+    def boom(*_args, **_kwargs):
+        raise AssertionError("aggregate questions must never call Groq")
+    monkeypatch.setattr(ask_module, "_call_groq", boom)
+    response = client.post("/ask", json={"question": "Quelle est la facture la plus importante ?"})
+    assert response.status_code == 200
+    body = response.json()
+    assert "facture" in body["reponse"].lower()
+    assert body["faits_utilises"]
+    assert body["faits_utilises"][0]["confiance"] == "certain"
+
+
+def test_ask_aggregate_in_english_routes_via_llm_classifier(monkeypatch):
+    """The real bug report: 'biggest invoice' in English, with no fast
+    pattern and no entity, must still resolve via the LLM classifier
+    (AGGREGATE_CLASSIFIER_PROMPT explicitly handles non-French input).
+    Mocked, not a live call -- a live Groq classification call turned out
+    to be genuinely non-deterministic for this exact question (same input,
+    different output on separate real calls, before temperature=0 was
+    pinned) -- a test that can fail from model randomness doesn't belong in
+    the automated suite; live behavior is verified manually instead."""
+    monkeypatch.setattr(ask_module, "_call_groq_classify", lambda question, prompt: "facture_plus_grosse")
+    response = client.post("/ask", json={"question": "biggest invoice"})
+    assert response.status_code == 200
+    body = response.json()
+    assert "facture" in body["reponse"].lower()
+    assert body["faits_utilises"]
 
 
 def test_ask_paraphrased_aggregate_uses_llm_only_to_route_not_to_answer(monkeypatch):

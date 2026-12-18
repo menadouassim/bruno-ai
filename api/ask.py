@@ -331,6 +331,32 @@ def _agg_montant_total_facture(graph):
     return {"reponse": reponse, "faits_utilises": [fait]}
 
 
+def _agg_facture_plus_grosse(graph):
+    """Distinct from both _agg_devis_plus_cher (a devis is a quote, not
+    money received) and _agg_montant_total_facture (the sum of every
+    invoice, not any single one). Same credit_centimes field and VE-only
+    scoping as the total-revenue handler, so a supplier purchase can never
+    surface here either -- but reports the single largest entry, not a sum."""
+    factures = [
+        n for n in graph.nodes.values()
+        if n.type == "Facture" and isinstance(n.data, dict) and n.data.get("credit_centimes") is not None
+    ]
+    if not factures:
+        return None
+    top = max(factures, key=lambda n: n.data["credit_centimes"])
+    piece_ref = top.data.get("piece_ref") or top.id
+    reponse = (
+        f"La facture la plus importante est {piece_ref} ({top.label}), "
+        f"pour un montant de {_montant_fmt(top.data['credit_centimes'])}."
+    )
+    fait = {
+        "sujet": piece_ref, "relation": "MONTANT",
+        "element": _montant_fmt(top.data["credit_centimes"]),
+        "confiance": "certain", "source": top.source_file, "note": "",
+    }
+    return {"reponse": reponse, "faits_utilises": [fait]}
+
+
 # A small, deliberately bounded set of whole-dataset questions a business
 # owner would actually ask ("who paid the most", "how many clients") that no
 # amount of entity-anchored graph walking (_find_entities + _gather_facts)
@@ -348,6 +374,7 @@ AGGREGATE_HANDLERS = {
     "devis_plus_cher": _agg_devis_plus_cher,
     "devis_signes": _agg_devis_signes,
     "montant_total_facture": _agg_montant_total_facture,
+    "facture_plus_grosse": _agg_facture_plus_grosse,
 }
 
 # Fast path: exact-ish French phrasings, checked before entity-matching (a
@@ -373,21 +400,42 @@ AGGREGATE_PATTERNS = [
     ("chiffre d'affaires", "montant_total_facture"),
     ("montant total facture", "montant_total_facture"),
     ("total des factures", "montant_total_facture"),
+    ("facture la plus grosse", "facture_plus_grosse"),
+    ("facture la plus importante", "facture_plus_grosse"),
+    ("facture la plus elevee", "facture_plus_grosse"),
+    ("plus grosse facture", "facture_plus_grosse"),
 ]
 
 AGGREGATE_CLASSIFIER_PROMPT = (
-    "Tu classes une question en français posée à l'assistant d'une entreprise de "
-    "menuiserie, dans EXACTEMENT une de ces catégories :\n"
+    "Tu classes une question posée à l'assistant d'une entreprise de menuiserie, "
+    "qu'elle soit en français ou dans une autre langue (ex. l'anglais : "
+    "invoice/bill = facture (argent déjà encaissé), quote/estimate = devis (un "
+    "chiffrage, pas forcément payé), client/customer = client), même si elle est "
+    "courte ou informelle (ex. \"biggest invoice\"), dans EXACTEMENT une de ces "
+    "catégories :\n"
     "client_paie_plus -- quel client a le plus payé/facturé (montant réel payé)\n"
     "client_plus_devis -- quel client a le plus de devis (nombre de devis, pas un montant)\n"
     "nombre_clients -- combien de clients existent au total\n"
-    "devis_plus_cher -- quel devis a le montant le plus élevé\n"
+    "devis_plus_cher -- quel devis (DEVIS = un chiffrage/une proposition, pas encore "
+    "forcément payé) a le montant le plus élevé\n"
     "devis_signes -- combien de devis sont signés\n"
-    "montant_total_facture -- le chiffre d'affaires / montant total facturé toutes "
-    "factures confondues\n"
+    "montant_total_facture -- le chiffre d'affaires / montant total facturé, en "
+    "additionnant TOUTES les factures ensemble\n"
+    "facture_plus_grosse -- quelle est LA facture (FACTURE = de l'argent déjà "
+    "encaissé) la plus grosse/importante, une seule facture, pas une somme\n"
     "aucune -- si la question ne correspond à AUCUNE de ces catégories (y compris si "
     "elle porte sur une entité précise -- un client, un devis ou un produit nommé -- "
     "ou sur autre chose entièrement)\n\n"
+    "Exemples :\n"
+    "\"biggest invoice\" -> facture_plus_grosse\n"
+    "\"who's our top client by revenue\" -> client_paie_plus\n"
+    "\"pourquoi le devis D2026-001 a un taux reduit\" -> aucune (porte sur un devis "
+    "précis, pas une question globale)\n"
+    "\"quel temps fait-il\" -> aucune (hors sujet)\n\n"
+    "Si la question est courte ou vague mais correspond clairement, par son sens, à "
+    "une de ces catégories, choisis-la plutôt que \"aucune\" par excès de prudence -- "
+    "mais choisis \"aucune\" si elle nomme une entité précise ou n'a vraiment aucun "
+    "rapport.\n\n"
     "Réponds UNIQUEMENT avec l'identifiant de catégorie exact ci-dessus (un seul mot, "
     "en minuscules, rien d'autre -- pas de ponctuation, pas d'explication)."
 )
@@ -619,7 +667,7 @@ def _post_with_retry(request, context, max_attempts=3):
     raise RuntimeError("Groq reste indisponible (limite de débit atteinte) après plusieurs tentatives")
 
 
-def _groq_chat(messages, max_tokens):
+def _groq_chat(messages, max_tokens, temperature=None):
     """Shared HTTP mechanics for every Groq call in this module: plain
     urllib (same as pipeline/extraction/groq_invoice_ocr.py), the SSL cert
     workaround, and critically the curl User-Agent (Groq's Cloudflare front
@@ -629,6 +677,8 @@ def _groq_chat(messages, max_tokens):
         raise RuntimeError("GROQ_API_KEY n'est pas définie")
 
     payload = {"model": GROQ_MODEL, "max_tokens": max_tokens, "messages": messages}
+    if temperature is not None:
+        payload["temperature"] = temperature
     request = Request(
         GROQ_API_URL,
         data=json.dumps(payload).encode("utf-8"),
@@ -653,13 +703,21 @@ def _call_groq_classify(question, classifier_prompt):
     """A short, label-only Groq call (see _classify_aggregate_intent) --
     same mechanics as _call_groq but a tiny max_tokens budget and no facts
     in the prompt, since the model is picking a word from a closed list, not
-    writing a cited answer."""
+    writing a cited answer. temperature=0: confirmed live that the default
+    temperature made this genuinely non-deterministic -- the exact same
+    question ("biggest invoice") classified correctly once and fell through
+    to "nothing recognized" on a separate call. A categorical pick from a
+    fixed list should be as stable as this model allows; 0 doesn't
+    guarantee perfect determinism (Groq's own docs note sampling can still
+    vary slightly at the floor), but it's the most stable setting available
+    and markedly better than the unset default."""
     content = _groq_chat(
         [
             {"role": "system", "content": classifier_prompt},
             {"role": "user", "content": question},
         ],
         max_tokens=300,
+        temperature=0,
     )
     if not content:
         raise RuntimeError(
