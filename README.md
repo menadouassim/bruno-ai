@@ -19,7 +19,14 @@ Ce projet construit un copilote pour les Ateliers Michel à partir de données c
 └── data/             Fichiers locaux : raw/ → prepared/
 ```
 
-Le traitement suit le chemin `data/raw/` → `pipeline/` → `data/prepared/` → `api/` → `web/`. Les données brutes et préparées restent locales et sont ignorées par Git.
+Le traitement suit le chemin `data/raw/` → `pipeline/` → `data/prepared/` → `api/` → `web/`. `data/raw/` et `data/prepared/` sont suivis par Git (données fictives, nécessaires au déploiement) ; seul `data/mutable/` (leads, acceptations, notes de chantier saisies via le web) reste local et ignoré.
+
+## Déploiement
+
+- **Site web** : https://web-roan-seven-71.vercel.app
+- **API backend** : https://bruno-ai-backend.fly.dev
+
+Le frontend (Vercel) se redéploie automatiquement à chaque push sur `dev`. Le backend (Fly.io) dispose d'un volume persistant pour `data/mutable/`.
 
 ## Clé API
 
