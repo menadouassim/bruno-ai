@@ -21,6 +21,10 @@ Ce projet construit un copilote pour les Ateliers Michel à partir de données c
 
 Le traitement suit le chemin `data/raw/` → `pipeline/` → `data/prepared/` → `api/` → `web/`. `data/raw/` et `data/prepared/` sont suivis par Git (données fictives, nécessaires au déploiement) ; seul `data/mutable/` (leads, acceptations, notes de chantier saisies via le web) reste local et ignoré.
 
+## Vidéo de démonstration
+
+[Télécharger la vidéo de démonstration (MP4)](https://github.com/menadouassim/bruno-ai/releases/download/demo-video/bruno-demo-video_2026-12-18_23-21-54.mp4)
+
 ## Déploiement
 
 - **Site web** : https://web-roan-seven-71.vercel.app
