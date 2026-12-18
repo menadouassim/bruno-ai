@@ -33,6 +33,9 @@ export type DevisSummary = {
   montant_cents: number | null;
   taux_tva_pct: number | null;
   statut: string | null;
+  // Admin-only: the client's own share-link token, to copy/send. Never
+  // shown anywhere a client-facing page would expose it to someone else.
+  client_link_token: string;
 };
 
 export type DevisListResponse = {
@@ -45,6 +48,7 @@ export type DevisDetail = {
   type: string;
   data: Record<string, unknown>;
   source: string;
+  client_link_token: string;
 };
 
 export type DevisLien = {
@@ -124,4 +128,39 @@ export function ask(question: string): Promise<AskResponse> {
 export function formatMontant(cents: number | null): string {
   if (cents === null) return "—";
   return (cents / 100).toLocaleString("fr-FR", { style: "currency", currency: "EUR" });
+}
+
+export type AdminStats = {
+  nombre_clients: number;
+  nombre_devis: number;
+  devis_signes: number;
+  devis_statut_inconnu: number;
+  montant_total_facture_cents: number;
+  nombre_factures: number;
+  devis_plus_cher: { id: string; label: string; montant_cents: number } | null;
+  facture_plus_grosse: { piece_ref: string | null; label: string; montant_cents: number } | null;
+  client_paie_plus: { label: string; montant_cents: number; confiance: string } | null;
+  client_plus_devis: { label: string; nombre_devis: number } | null;
+  avertissement_securite: string | null;
+};
+
+export function getAdminStats(): Promise<AdminStats> {
+  return request<AdminStats>("/admin/stats");
+}
+
+export type ClientDevisView = {
+  devis_id: string;
+  data: Record<string, unknown>;
+  liens: DevisLien[];
+  factures: { label: string; montant_cents: number | null; date: string | null }[];
+  deja_accepte: boolean;
+  accepte_le: string | null;
+};
+
+export function getDevisForClient(token: string): Promise<ClientDevisView> {
+  return request<ClientDevisView>(`/client/devis/${encodeURIComponent(token)}`);
+}
+
+export function accepterDevisPourClient(token: string): Promise<{ devis_id: string; accepte_le: string }> {
+  return request(`/client/devis/${encodeURIComponent(token)}/accepter`, { method: "POST" });
 }
