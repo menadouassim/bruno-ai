@@ -229,3 +229,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Demo video production assets (generated audio/visuals -- not source, not committed)
+/docs/video-assets/
