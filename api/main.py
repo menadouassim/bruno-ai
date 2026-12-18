@@ -23,8 +23,9 @@ from api.client_links import (
     token_for_devis, using_insecure_dev_secret,
 )
 from api.graph import build_graph
+from api.field_visits import create_field_visit, list_field_visits, validate_field_visit
 from api.leads import create_lead, list_leads, mark_lead_traite, validate_lead
-from api.models import DecisionPreDevis, DemandeDevis, DemandePrix, LigneDevisDemande
+from api.models import DecisionPreDevis, DemandeDevis, DemandePrix, LigneDevisDemande, VisiteTerrain
 from api.pricing import LigneDemandee, SimulateurPrix
 from api.referential import load_referential
 from api.pipeline import compute_pipeline
@@ -392,3 +393,30 @@ def post_admin_lead_traite(lead_id: str):
     if lead is None:
         raise HTTPException(status_code=404, detail=f"Demande '{lead_id}' introuvable")
     return lead
+
+
+@app.post("/field-visits")
+def creer_visite_terrain(visite: VisiteTerrain):
+    """A technician's on-site visit notes (ticket: field/worker-visit
+    intake) -- merged by build_graph() into the same NoteChantier
+    processing as the static notes_chantier.json source (see api/graph.py
+    and api/field_visits.py). Unlike leads, this DOES feed the graph, so
+    the cached graph must be invalidated after a successful submission --
+    otherwise the admin pipeline/assistant would keep answering from a
+    graph built before this visit existed until the process happened to
+    restart."""
+    errors = validate_field_visit(visite.dossier, visite.notes_libres)
+    if errors:
+        raise HTTPException(status_code=400, detail=errors)
+    record = create_field_visit(
+        visite.dossier, visite.notes_libres, visite.etage, visite.ascenseur,
+        visite.local_commercial_au_rez_de_chaussee, visite.materiau_existant_a_deposer,
+    )
+    _state["graph"] = None
+    return record
+
+
+@app.get("/admin/field-visits")
+def get_admin_field_visits():
+    """Visits submitted through the field form, newest first."""
+    return {"visites": list_field_visits()}

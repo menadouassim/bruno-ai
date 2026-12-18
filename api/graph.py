@@ -317,11 +317,20 @@ def build_graph(prepared_dir, referential_path):
                 graph.add_edge(chantier_id, client_id, "POUR", "certain", pose["source_file"])
 
     notes_chantier = _load_json(prepared_dir / "notes_chantier.json")
-    if notes_chantier:
+    # data/mutable/notes_chantier_web.json (api/field_visits.py): visits
+    # submitted through the app's own field-visit form, shaped identically
+    # to a static notes_chantier.json entry -- merged in here as a second
+    # source rather than a separate code path, so every rule-detection check
+    # below applies to both the same way. Absent is a normal state (no web
+    # submissions yet), not an error, same as every other optional file in
+    # this function.
+    web_notes = _load_json(prepared_dir.parent / "mutable" / "notes_chantier_web.json") or []
+    all_chantier_notes = (notes_chantier["chantiers"] if notes_chantier else []) + web_notes
+    if all_chantier_notes:
         client_keys_connus = {
             node.id.split(":", 1)[1] for node in graph.nodes.values() if node.type == "Client"
         }
-        for chantier_note in notes_chantier["chantiers"]:
+        for chantier_note in all_chantier_notes:
             note_id = f"note_chantier:{Path(chantier_note['source']).stem}"
             graph.add_node(note_id, "NoteChantier", chantier_note, chantier_note["source"])
 
