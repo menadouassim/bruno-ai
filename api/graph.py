@@ -15,6 +15,7 @@ import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from api.pricing import regle_tva_pour
 from api.referential import load_referential
 
 
@@ -144,6 +145,16 @@ def _match_item_to_products(item_text, produits):
     return candidates
 
 
+def _match_client_for_libelle(libelle, client_keys_connus):
+    """Finds which known client an accounting entry's label names (e.g.
+    "Fact Mme Pasquier"), by checking which client key is a substring of the
+    normalized label. Returns the client key only if exactly one matches --
+    zero or multiple stay unresolved rather than guessing."""
+    libelle_norm = normalize(libelle)
+    matches = [ck for ck in client_keys_connus if ck and ck in libelle_norm]
+    return matches[0] if len(matches) == 1 else None
+
+
 def _link_devis_to_product(graph, devis_id, description, produits, source_file):
     """Loose keyword match from free-text devis description to catalog products.
     Always marked a_verifier: a text match is never treated as a confirmed id.
@@ -172,6 +183,7 @@ def build_graph(prepared_dir, referential_path):
 
     for regle in referentiel.regles:
         graph.add_node(f"regle:{regle.code}", "RegleTva", regle.__dict__, regle.source_fichier)
+    regles_par_code = {r.code: r for r in referentiel.regles}
 
     fournisseurs_vus = set()
     for produit in referentiel.produits:
@@ -183,6 +195,15 @@ def build_graph(prepared_dir, referential_path):
             fournisseurs_vus.add(produit.fournisseur)
         graph.add_edge(f"produit:{produit.reference}", f"fournisseur:{produit.fournisseur}",
                         "FOURNI_PAR", "certain", produit.source_fichier)
+        # Same deterministic Uw-threshold lookup api/pricing.py uses for /prix
+        # (api.pricing.regle_tva_pour) -- a pure function of the product's own
+        # data, not a text guess, so it's "certain" like FOURNI_PAR above.
+        # Without this edge the RGE/TVA rule nodes exist with no way to reach
+        # them from a product, so nothing can ever explain *why* a rate applies.
+        regle = regle_tva_pour(produit, regles_par_code)
+        if regle:
+            graph.add_edge(f"produit:{produit.reference}", f"regle:{regle.code}",
+                            "SOUMIS_A_LA_REGLE", "certain", produit.source_fichier)
 
     for accord in referentiel.accords:
         node_id = f"accord:{accord.fournisseur}"
@@ -230,23 +251,33 @@ def build_graph(prepared_dir, referential_path):
 
     comptabilite = _load_json(prepared_dir / "comptabilite.json")
     if comptabilite:
+        client_keys_connus = {
+            node.id.split(":", 1)[1] for node in graph.nodes.values() if node.type == "Client"
+        }
         for ecriture in comptabilite["ecritures"]:
             if ecriture["journal_code"] != "VE":
-                continue  # only sales entries can possibly match a devis
+                continue  # only sales entries can possibly match a devis/client
             facture_id = f"facture:{ecriture['piece_ref']}:{ecriture['ligne_source']}"
             graph.add_node(facture_id, "Facture", ecriture, "data/prepared/comptabilite.json")
-            # Try to link to a devis by matching the piece reference against the
-            # devis's own numbers -- textual, so always a_verifier.
-            piece_norm = normalize(ecriture["piece_ref"])
-            if devis_data:
-                for quote in devis_data["quotes"]:
-                    if normalize(quote["raw_id"]) in piece_norm or \
-                       normalize(quote["quote_id"]) in piece_norm:
-                        graph.add_edge(
-                            facture_id, f"devis:{quote['quote_id']}", "REGLE",
-                            "a_verifier", "data/prepared/comptabilite.json",
-                            note=f"rapprochement texte sur la pièce '{ecriture['piece_ref']}'",
-                        )
+            # The entry's own piece reference (e.g. "F2026-001") uses a separate
+            # numbering scheme from devis numbers ("D2026-001") -- checked
+            # against all real data, it is NEVER a substring match, so matching
+            # on it (as an earlier version of this code tried) always finds
+            # nothing. The real clue is the client's name embedded in the
+            # entry's label (e.g. "Fact Mme Pasquier"): checked against all 85
+            # real VE entries, that resolves to exactly one known client every
+            # time, never zero, never two. It does not resolve which specific
+            # devis, though -- a client can have several, and invoice amounts
+            # never equal any single devis total (these look like staged/
+            # partial payments, not full settlements) -- so this stops at the
+            # client, honestly, rather than guessing a devis.
+            client_key = _match_client_for_libelle(ecriture["ecriture_libelle"], client_keys_connus)
+            if client_key:
+                graph.add_edge(
+                    facture_id, f"client:{client_key}", "CONCERNE_PROBABLEMENT",
+                    "a_verifier", "data/prepared/comptabilite.json",
+                    note=f"nom client repéré dans le libellé '{ecriture['ecriture_libelle']}'",
+                )
 
     # Supplier invoices (needs a Groq API key to regenerate -- absent here is a
     # normal state, not an error: just fewer Facture nodes, nothing crashes).

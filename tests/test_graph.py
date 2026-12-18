@@ -1,6 +1,9 @@
 from pathlib import Path
 
-from api.graph import KnowledgeGraph, build_graph, _link_devis_to_product, _split_description_items
+from api.graph import (
+    KnowledgeGraph, build_graph, _link_devis_to_product, _split_description_items,
+    _match_client_for_libelle,
+)
 from api.referential import load_referential
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -94,3 +97,54 @@ def test_unmatched_item_stays_unresolved_instead_of_forcing_a_guess():
     graph = KnowledgeGraph()
     _link_devis_to_product(graph, "devis:test", "Volet battant bois", produits, "test.json")
     assert graph.edges == []
+
+
+def test_every_catalog_product_links_to_its_rge_tva_rule():
+    """Every ProduitCatalogue must reach a RegleTva node: before this, the
+    graph built RegleTva nodes but never linked a single product to one, so
+    nothing could ever explain *why* a product's TVA rate is what it is. The
+    lookup is the same deterministic Uw-threshold function api/pricing.py
+    uses for /prix (api.pricing.regle_tva_pour) -- a pure function of the
+    product's own data, so it's "certain" like the existing FOURNI_PAR edges,
+    not a text guess."""
+    if not PREPARED_DIR.exists() or not REFERENTIAL_PATH.exists():
+        return
+    graph = build_graph(PREPARED_DIR, REFERENTIAL_PATH)
+    produits = _produits()
+    regle_edges = {
+        e.from_id: e for e in graph.edges if e.relation == "SOUMIS_A_LA_REGLE"
+    }
+    for p in produits:
+        assert f"produit:{p.reference}" in regle_edges, f"{p.reference} has no rule edge"
+        assert regle_edges[f"produit:{p.reference}"].confidence == "certain"
+    # Spot-check one real, known case: KL-FEN-ALU-01 (Uw 1.3, Fenêtres Alu,
+    # at the 1.30 RGE threshold, so it still qualifies) must land on
+    # RGE-FEN-01 specifically.
+    assert regle_edges["produit:KL-FEN-ALU-01"].to_id == "regle:RGE-FEN-01"
+
+
+def test_match_client_for_libelle_resolves_the_real_invoice_pattern():
+    """Accounting entries' own piece_ref ("F2026-001") uses a different
+    numbering scheme from devis numbers ("D2026-001") and never matches as a
+    substring -- the real signal is the client's name inside the entry's
+    label ("Fact Mme Pasquier"). Must resolve to exactly one known client and
+    stay unresolved (None) on a genuine conflict or unknown name."""
+    client_keys = {"mme pasquier", "m. le goff"}
+    assert _match_client_for_libelle("Fact Mme Pasquier", client_keys) == "mme pasquier"
+    assert _match_client_for_libelle("Fact M. Le Goff", client_keys) == "m. le goff"
+    assert _match_client_for_libelle("Fact Client Inconnu", client_keys) is None
+
+
+def test_factures_link_to_a_client_against_real_comptabilite_data():
+    """Before this fix, every single Facture node (85/85 in the real data)
+    was completely isolated -- the old piece_ref-based match never fires on
+    this dataset's actual numbering. After the fix, every VE (sales) entry
+    must resolve to its client."""
+    if not PREPARED_DIR.exists() or not REFERENTIAL_PATH.exists():
+        return
+    graph = build_graph(PREPARED_DIR, REFERENTIAL_PATH)
+    facture_nodes = [n for n in graph.nodes.values() if n.type == "Facture"]
+    assert facture_nodes, "expected real Facture nodes to be present"
+    connected = {e.from_id for e in graph.edges if e.relation == "CONCERNE_PROBABLEMENT"}
+    isolated = [n.id for n in facture_nodes if n.id not in connected]
+    assert isolated == [], f"these Facture nodes have no client link: {isolated}"

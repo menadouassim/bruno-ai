@@ -30,6 +30,23 @@ VOLET_MIN_DELTA_R = 0.22
 FALLBACK_STANDARD_RULE_CODE = "TVA-RENO-STD-05"
 
 
+def regle_tva_pour(produit, regles_par_code):
+    """Deterministic RGE/TVA rule lookup for a catalog product: a pure
+    function of the product's own category and thermal coefficient, no
+    text-guessing involved. Shared with api/graph.py so the knowledge graph
+    links each product to the rule it's actually subject to, instead of
+    this logic only existing inside the /prix simulation."""
+    if produit.categorie == "Volets Roulants":
+        code = VOLET_RULE_CODE if (produit.coef_uw_thermique or 0) > VOLET_MIN_DELTA_R \
+            else FALLBACK_STANDARD_RULE_CODE
+    else:
+        seuil = RGE_THRESHOLD_UW_BY_CATEGORIE.get(produit.categorie)
+        code = RGE_RULE_CODE_BY_CATEGORIE.get(produit.categorie) \
+            if seuil is not None and (produit.coef_uw_thermique or 999) <= seuil \
+            else FALLBACK_STANDARD_RULE_CODE
+    return regles_par_code.get(code)
+
+
 @dataclass
 class LigneDemandee:
     reference: str
@@ -46,15 +63,7 @@ class SimulateurPrix:
         self._accords_par_fournisseur = {a.fournisseur: a for a in referentiel.accords}
 
     def _regle_tva_pour(self, produit):
-        if produit.categorie == "Volets Roulants":
-            code = VOLET_RULE_CODE if (produit.coef_uw_thermique or 0) > VOLET_MIN_DELTA_R \
-                else FALLBACK_STANDARD_RULE_CODE
-        else:
-            seuil = RGE_THRESHOLD_UW_BY_CATEGORIE.get(produit.categorie)
-            code = RGE_RULE_CODE_BY_CATEGORIE.get(produit.categorie) \
-                if seuil is not None and (produit.coef_uw_thermique or 999) <= seuil \
-                else FALLBACK_STANDARD_RULE_CODE
-        return self._regles_par_code.get(code)
+        return regle_tva_pour(produit, self._regles_par_code)
 
     def simuler(self, lignes):
         """lignes: list of LigneDemandee. Returns a JSON-ready dict."""
