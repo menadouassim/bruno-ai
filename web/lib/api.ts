@@ -7,9 +7,19 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://127.0.0.1:8
 
 export class ApiError extends Error {
   status: number;
-  constructor(status: number, message: string) {
+  // POST /leads's validation errors come back as {"erreur": {field: msg}},
+  // not a plain string like every other error in this API -- carried here
+  // so a caller that needs per-field messages (the lead form) can read
+  // them, while `.message` stays a sensible string for callers that don't.
+  fields?: Record<string, string>;
+  constructor(status: number, erreur: unknown, statusText: string) {
+    const isFieldErrors = erreur && typeof erreur === "object" && !Array.isArray(erreur);
+    const message = isFieldErrors
+      ? Object.values(erreur as Record<string, string>).join(" ")
+      : (erreur as string | undefined) ?? statusText;
     super(message);
     this.status = status;
+    if (isFieldErrors) this.fields = erreur as Record<string, string>;
   }
 }
 
@@ -21,7 +31,7 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   });
   if (!response.ok) {
     const body = await response.json().catch(() => ({}));
-    throw new ApiError(response.status, body.erreur ?? response.statusText);
+    throw new ApiError(response.status, body.erreur, response.statusText);
   }
   return response.json() as Promise<T>;
 }
@@ -190,4 +200,27 @@ export type PipelineResponse = {
 
 export function getAdminPipeline(): Promise<PipelineResponse> {
   return request<PipelineResponse>("/admin/pipeline");
+}
+
+export type DemandeDevisInput = {
+  nom: string;
+  ville: string;
+  description: string;
+  telephone?: string;
+  email?: string;
+};
+
+export type Lead = {
+  id: string;
+  nom: string;
+  ville: string;
+  description: string;
+  telephone: string | null;
+  email: string | null;
+  recu_le: string;
+  statut: "nouveau" | "traite";
+};
+
+export function demanderDevis(input: DemandeDevisInput): Promise<Lead> {
+  return request<Lead>("/leads", { method: "POST", body: JSON.stringify(input) });
 }
