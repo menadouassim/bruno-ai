@@ -23,8 +23,16 @@ client = TestClient(app)
 def _clean_acceptations_state():
     """Every /client/.../accepter test writes real (gitignored) state to
     disk -- never leave that lying around for a later test run or a human
-    opening the dashboard fresh to be confused by."""
+    opening the dashboard fresh to be confused by.
+
+    Also isolates the START of the test, not just its end: this file holds
+    genuine application data once the real app has been used for real (a
+    real acceptance, not a fixture) -- a test must never assume it starts
+    from an empty file just because no test has touched it yet this run.
+    Real pre-existing data is captured in `before` and restored after,
+    never discarded."""
     before = ACCEPTATIONS_PATH.read_text() if ACCEPTATIONS_PATH.exists() else None
+    ACCEPTATIONS_PATH.unlink(missing_ok=True)
     yield
     if before is None:
         ACCEPTATIONS_PATH.unlink(missing_ok=True)
@@ -34,10 +42,15 @@ def _clean_acceptations_state():
 
 @pytest.fixture(autouse=True)
 def _clean_leads_state():
-    """Same reason as _clean_acceptations_state above: every /leads test
-    writes real state to a gitignored file that must not leak between
-    test runs or into what a human sees when opening the dashboard."""
+    """Same reason as _clean_acceptations_state above, start-of-test
+    isolation included: every /leads test writes real state to a
+    gitignored file that must not leak between test runs or into what a
+    human sees when opening the dashboard -- and must not assume it starts
+    empty just because no *test* has run yet, since a real lead (e.g. a
+    real person using the real form) is exactly as real as any other
+    pre-existing data and must never be silently lost by a test run."""
     before = LEADS_PATH.read_text() if LEADS_PATH.exists() else None
+    LEADS_PATH.unlink(missing_ok=True)
     yield
     if before is None:
         LEADS_PATH.unlink(missing_ok=True)
@@ -52,8 +65,13 @@ def _clean_field_visits_state():
     /field-visits invalidates the process-wide cached graph on success --
     so a test that creates one must also force a fresh rebuild afterward,
     or a later test reading _get_graph() through the API would see a
-    graph built while this test's now-deleted visit still existed."""
+    graph built while this test's now-deleted visit still existed. Also
+    isolates the START of the test, same reasoning as the other two
+    fixtures: real pre-existing data is captured and restored, never
+    discarded just because a test happens to run."""
     before = FIELD_VISITS_PATH.read_text() if FIELD_VISITS_PATH.exists() else None
+    FIELD_VISITS_PATH.unlink(missing_ok=True)
+    main_module._state["graph"] = None  # deleted the file above; don't serve a stale cached graph
     yield
     if before is None:
         FIELD_VISITS_PATH.unlink(missing_ok=True)
