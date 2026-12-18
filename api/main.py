@@ -30,11 +30,15 @@ REFERENTIAL_PATH = ROOT / "data" / "raw" / "2-Referentiels-Ateliers-Michel.xlsx"
 app = FastAPI(title="Ateliers Michel -- API copilote", version="0.1.0")
 
 # The admin dashboard (web/, a separate Next.js dev server) calls this API
-# from a different origin -- allow the local dev origins only; a real deploy
-# should replace this with the actual deployed frontend's origin.
+# from a different origin. `npm run dev` picks whatever port 3000+N is free,
+# and on a dev machine running other projects that's rarely actually 3000 --
+# a fixed port here would silently break every call from the browser the
+# moment something else is squatting it. Regex-match any localhost port for
+# local dev; a real deploy should replace this with the actual deployed
+# frontend's fixed origin instead.
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:3000", "http://127.0.0.1:3000"],
+    allow_origin_regex=r"http://(localhost|127\.0\.0\.1):\d+",
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -106,25 +110,46 @@ def get_devis(devis_id: str):
     return {"id": devis_id, "type": node.type, "data": node.data, "source": node.source_file}
 
 
+def _lien_dict(edge, other, via=None):
+    lien = {
+        "relation": edge.relation,
+        "confiance": edge.confidence,
+        "element_lie": {"id": other.id, "type": other.type, "label": other.label} if other else None,
+        "source": edge.source_file,
+        "note": edge.note,
+    }
+    if via is not None:
+        lien["via"] = {"id": via.id, "type": via.type, "label": via.label}
+    return lien
+
+
 @app.get("/devis/{devis_id}/graph")
 def get_devis_graph(devis_id: str):
     """Everything linked to this devis, and the source of each link --
-    the API-02 acceptance criterion, exposed over HTTP."""
+    the API-02 acceptance criterion, exposed over HTTP.
+
+    A devis's own edges never include SOUMIS_A_LA_REGLE -- that edge sits one
+    hop further out, from the *product* to its TVA/RGE rule, not from the
+    devis itself. Without expanding that second hop here, this route could
+    show *which product* a devis probably contains but never *why a given
+    TVA rate applies* -- the actual point of this whole feature. So for
+    every ProduitCatalogue this devis links to, its own SOUMIS_A_LA_REGLE
+    edge(s) are included too, tagged with "via" naming the product they
+    came through -- confidence and source stay the edge's own, nothing is
+    upgraded just because it's a second hop."""
     graph = _get_graph()
     node_id = f"devis:{devis_id}"
     if graph.node(node_id) is None:
         raise HTTPException(status_code=404, detail=f"Devis '{devis_id}' introuvable")
     liens = []
     for link in graph.links_for(node_id):
-        edge = link["edge"]
-        other = link["other_node"]
-        liens.append({
-            "relation": edge.relation,
-            "confiance": edge.confidence,
-            "element_lie": {"id": other.id, "type": other.type, "label": other.label} if other else None,
-            "source": edge.source_file,
-            "note": edge.note,
-        })
+        edge, other = link["edge"], link["other_node"]
+        liens.append(_lien_dict(edge, other))
+        if other is not None and other.type == "ProduitCatalogue":
+            for sub_link in graph.links_for(other.id):
+                sub_edge, sub_other = sub_link["edge"], sub_link["other_node"]
+                if sub_edge.relation == "SOUMIS_A_LA_REGLE":
+                    liens.append(_lien_dict(sub_edge, sub_other, via=other))
     return {"devis_id": devis_id, "liens": liens}
 
 

@@ -61,6 +61,21 @@ def test_devis_graph_exposes_links_with_sources():
         assert lien["confiance"] in ("certain", "a_verifier")
 
 
+def test_devis_graph_expands_product_to_its_tva_rule():
+    """A devis's own edges never include SOUMIS_A_LA_REGLE -- that edge is
+    one hop further out, from the product to its rule. Without expanding it
+    here, this route can show *which product* a devis contains but never
+    *why* a given TVA rate applies, which is the whole point of the route."""
+    response = client.get("/devis/D2026-001/graph")
+    liens = response.json()["liens"]
+    regle_liens = [l for l in liens if l["relation"] == "SOUMIS_A_LA_REGLE"]
+    assert len(regle_liens) > 0
+    for lien in regle_liens:
+        assert lien["element_lie"]["type"] == "RegleTva"
+        assert lien["confiance"] == "certain"
+        assert lien["via"]["type"] == "ProduitCatalogue"
+
+
 def test_prix_simulation_with_real_reference():
     response = client.post("/prix", json={"lignes": [{"reference": "KL-FEN-ALU-01", "quantite": 2}]})
     assert response.status_code == 200
