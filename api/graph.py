@@ -218,6 +218,27 @@ def _link_devis_to_product(graph, devis_id, description, produits, source_file):
             )
 
 
+def _link_devis_to_product_llm(graph, devis_id, match_entry, default_source_file):
+    """Uses pipeline/extraction/llm_match_devis_products.py's own item-level
+    matches for this devis, in place of the keyword heuristic. Still always
+    a_verifier -- an LLM guess is a better guess than CATEGORY_KEYWORDS, but
+    it is still a guess, never a confirmed id. A missing/invalid field in an
+    item (stale cache from an older catalog, reference no longer in it) is
+    skipped rather than trusted or crashed on."""
+    for item in match_entry.get("items", []):
+        reference = item.get("produit_reference")
+        if not reference:
+            continue
+        produit_id = f"produit:{reference}"
+        if produit_id not in graph.nodes:
+            continue
+        graph.add_edge(
+            devis_id, produit_id, "CONTIENT_PROBABLEMENT", "a_verifier",
+            item.get("source_file") or default_source_file,
+            note=f"LLM: {item.get('raison', '')}",
+        )
+
+
 def build_graph(prepared_dir, referential_path):
     prepared_dir = Path(prepared_dir)
     graph = KnowledgeGraph()
@@ -255,6 +276,12 @@ def build_graph(prepared_dir, referential_path):
         if fournisseur_id in graph.nodes:
             graph.add_edge(fournisseur_id, node_id, "A_NEGOCIE", "certain", accord.source_fichier)
 
+    # LLM-based devis->product matches (pipeline/extraction/llm_match_devis_products.py),
+    # keyed by devis id -- needs a Groq API key to regenerate -- absent here is a
+    # normal state, not an error: build_graph() just falls back to the
+    # keyword heuristic below for every devis, like before this existed.
+    llm_matches = _load_json(prepared_dir / "llm_devis_matches.json") or {}
+
     devis_data = _load_json(prepared_dir / "devis_2026.json")
     if devis_data:
         for quote in devis_data["quotes"]:
@@ -263,8 +290,12 @@ def build_graph(prepared_dir, referential_path):
             client_id = _add_client(graph, quote["client_key"], quote["client"], quote["source_file"])
             if client_id:
                 graph.add_edge(devis_id, client_id, "CONCERNE", "certain", quote["source_file"])
-            _link_devis_to_product(graph, devis_id, quote["description"],
-                                    referentiel.produits, quote["source_file"])
+            match_entry = llm_matches.get(quote["quote_id"])
+            if match_entry:
+                _link_devis_to_product_llm(graph, devis_id, match_entry, quote["source_file"])
+            else:
+                _link_devis_to_product(graph, devis_id, quote["description"],
+                                        referentiel.produits, quote["source_file"])
 
     planning_data = _load_json(prepared_dir / "planning_poses_2026.json")
     if planning_data:
@@ -339,10 +370,22 @@ def build_graph(prepared_dir, referential_path):
             graph.add_node(client_id, "Client", {"nom": quote["client"]}, quote["fichier_source"])
             graph.add_edge(devis_id, client_id, "CONCERNE", "a_verifier", quote["fichier_source"],
                             note="nom extrait du PDF, jamais du nom de fichier")
+        # The LLM file groups matches per devis id, aggregating every one of
+        # that devis's lignes into one items list (see the pipeline script) --
+        # so the LLM edges are added once per numero_devis, not once per
+        # ligne, to avoid adding the same edges again for every other ligne
+        # of the same devis.
+        numeros_avec_llm_deja_lies = set()
         for ligne in anciens_devis["lignes"]:
             devis_id = f"devis:{ligne['numero_devis']}"
-            _link_devis_to_product(graph, devis_id, ligne["designation"],
-                                    referentiel.produits, ligne["fichier_source"])
+            match_entry = llm_matches.get(ligne["numero_devis"])
+            if match_entry:
+                if ligne["numero_devis"] not in numeros_avec_llm_deja_lies:
+                    _link_devis_to_product_llm(graph, devis_id, match_entry, ligne["fichier_source"])
+                    numeros_avec_llm_deja_lies.add(ligne["numero_devis"])
+            else:
+                _link_devis_to_product(graph, devis_id, ligne["designation"],
+                                        referentiel.produits, ligne["fichier_source"])
 
     comptabilite = _load_json(prepared_dir / "comptabilite.json")
     if comptabilite:

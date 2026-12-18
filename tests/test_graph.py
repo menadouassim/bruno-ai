@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 from api.graph import (
@@ -216,3 +217,105 @@ def test_notes_chantier_connect_the_job_level_rge_rules():
 
     connected = {e.from_id for e in graph.edges} | {e.to_id for e in graph.edges}
     assert "regle:MAJ-CHNT-CENTRE-09" not in connected
+
+
+# --- pipeline/extraction/llm_match_devis_products.py wiring ----------------
+#
+# These tests never call Groq (pytest runs must not need network access);
+# they only check how build_graph() loads and uses an already-produced
+# llm_devis_matches.json, using small fixture dicts instead of the real
+# (much bigger) file. A minimal devis_2026.json is written per test into
+# tmp_path -- every other data/prepared/*.json is simply absent there, which
+# build_graph() already treats as a normal optional-file case.
+
+def _devis_2026_fixture(tmp_path, quote_id, description):
+    (tmp_path / "devis_2026.json").write_text(json.dumps({
+        "quotes": [{
+            "quote_id": quote_id, "client": "Client Test", "client_key": "client test",
+            "description": description, "source_file": "test_devis_2026.json",
+        }]
+    }), encoding="utf-8")
+
+
+def test_llm_matches_file_absent_falls_back_to_keyword_matching(tmp_path):
+    """No llm_devis_matches.json in prepared_dir: build_graph() must still
+    work exactly as before this feature existed -- same optional-file
+    pattern as factures_fournisseurs.json."""
+    if not REFERENTIAL_PATH.exists():
+        return
+    _devis_2026_fixture(tmp_path, "D-TEST-1", "Fenêtre alu 1 vantail")
+    graph = build_graph(tmp_path, REFERENTIAL_PATH)
+    edges = [e for e in graph.edges if e.from_id == "devis:D-TEST-1" and e.relation == "CONTIENT_PROBABLEMENT"]
+    assert {e.to_id for e in edges} == {"produit:KL-FEN-ALU-01"}
+    assert edges[0].confidence == "a_verifier"
+
+
+def test_llm_sourced_edge_is_always_a_verifier_never_certain(tmp_path):
+    """The whole point of keeping LLM matches a_verifier: a more
+    sophisticated source is still a guess, not a confirmed id -- this must
+    never be marked "certain" just because an LLM produced it. Also checks
+    the LLM match replaces the keyword heuristic for this devis rather than
+    adding a second, redundant edge alongside it."""
+    if not REFERENTIAL_PATH.exists():
+        return
+    _devis_2026_fixture(tmp_path, "D-TEST-2", "Baie à galandage alu 1 vantail")
+    (tmp_path / "llm_devis_matches.json").write_text(json.dumps({
+        "D-TEST-2": {"items": [
+            {"item_text": "Baie à galandage alu 1 vantail",
+             "produit_reference": "KL-BAIE-GALAND-14",
+             "raison": "la désignation catalogue dit explicitement 'galandage'",
+             "source_file": "test_llm.json"},
+        ]}
+    }), encoding="utf-8")
+    graph = build_graph(tmp_path, REFERENTIAL_PATH)
+    edges = [e for e in graph.edges if e.from_id == "devis:D-TEST-2" and e.relation == "CONTIENT_PROBABLEMENT"]
+    assert len(edges) == 1
+    assert edges[0].to_id == "produit:KL-BAIE-GALAND-14"
+    assert edges[0].confidence == "a_verifier"
+    assert edges[0].note.startswith("LLM:")
+    assert edges[0].source_file == "test_llm.json"
+
+
+def test_llm_matches_with_null_reference_produces_no_edge(tmp_path):
+    """An item the LLM genuinely couldn't match (e.g. a service line like
+    "pose et dépose") must stay unresolved -- no edge -- exactly like the
+    keyword matcher's own unmatched-item behavior."""
+    if not REFERENTIAL_PATH.exists():
+        return
+    _devis_2026_fixture(tmp_path, "D-TEST-3", "Pose et dépose")
+    (tmp_path / "llm_devis_matches.json").write_text(json.dumps({
+        "D-TEST-3": {"items": [
+            {"item_text": "Pose et dépose", "produit_reference": None,
+             "raison": "prestation, pas un produit du catalogue", "source_file": "test_llm.json"},
+        ]}
+    }), encoding="utf-8")
+    graph = build_graph(tmp_path, REFERENTIAL_PATH)
+    assert [e for e in graph.edges if e.from_id == "devis:D-TEST-3" and e.relation == "CONTIENT_PROBABLEMENT"] == []
+
+
+def test_llm_matches_malformed_entries_do_not_crash(tmp_path):
+    """A stale cache from an older catalog version, or any unexpected shape,
+    must be skipped item by item rather than crashing the whole graph build:
+    a reference no longer in the catalog, and an item missing fields
+    entirely."""
+    if not REFERENTIAL_PATH.exists():
+        return
+    _devis_2026_fixture(tmp_path, "D-TEST-4", "Fenêtre alu 1 vantail")
+    (tmp_path / "llm_devis_matches.json").write_text(json.dumps({
+        "D-TEST-4": {"items": [
+            {"item_text": "Fenêtre alu 1 vantail"},  # missing produit_reference/raison
+            {"produit_reference": "REFERENCE-INCONNUE-999", "raison": "cache obsolète"},
+        ]}
+    }), encoding="utf-8")
+    graph = build_graph(tmp_path, REFERENTIAL_PATH)
+    assert [e for e in graph.edges if e.from_id == "devis:D-TEST-4" and e.relation == "CONTIENT_PROBABLEMENT"] == []
+
+
+def test_llm_matches_missing_file_entirely_also_does_not_crash(tmp_path):
+    """A prepared_dir with nothing in it at all (not even devis_2026.json)
+    must build an (empty-ish) graph without raising -- the loader for
+    llm_devis_matches.json must never assume any other file's presence."""
+    if not REFERENTIAL_PATH.exists():
+        return
+    graph = build_graph(tmp_path, REFERENTIAL_PATH)
+    assert isinstance(graph, KnowledgeGraph)
