@@ -26,6 +26,7 @@ from api.graph import build_graph
 from api.models import DecisionPreDevis, DemandePrix, LigneDevisDemande
 from api.pricing import LigneDemandee, SimulateurPrix
 from api.referential import load_referential
+from api.pipeline import compute_pipeline
 from api.stats import compute_stats
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -254,6 +255,15 @@ def get_admin_stats():
         if using_insecure_dev_secret() else None
     )
     return stats
+
+
+@app.get("/admin/pipeline")
+def get_admin_pipeline():
+    """Every devis grouped by its real status (api/pipeline.py), enriched
+    with client-level signals (site-visit notes, installation crew visit,
+    invoices) -- the actual business process this data already encodes,
+    not a generic funnel invented for the UI."""
+    return compute_pipeline(_get_graph())
 
 
 @app.get("/factures")

@@ -388,3 +388,30 @@ def test_admin_stats_numbers_match_independently_known_values():
     assert body["devis_plus_cher"]["id"] == "DV31"
     assert body["facture_plus_grosse"]["piece_ref"] == "F2026-090"
     assert body["client_paie_plus"]["confiance"] == "a_verifier"
+
+
+def test_admin_pipeline_accounts_for_every_devis_exactly_once():
+    """Every real Devis node (99, after the graph's own id-collision
+    dedup -- devis_2026.json documents 3 internal duplicate quote_ids plus
+    1 cross-dataset collision with anciens_devis.json, a pre-existing known
+    data quirk, not something this route introduces) must appear in exactly
+    one column -- never dropped, never double-counted."""
+    response = client.get("/admin/pipeline")
+    assert response.status_code == 200
+    colonnes = response.json()["colonnes"]
+    all_ids = [d["id"] for col in colonnes for d in col["devis"]]
+    assert len(all_ids) == len(set(all_ids))  # no devis counted twice
+    assert len(all_ids) == 99
+    assert not any(c["statut"] == "autre" for c in colonnes)  # no unrecognized status today
+
+
+def test_admin_pipeline_client_signals_are_client_level_not_devis_level():
+    """Mme Pasquier's D2026-001 devis doesn't itself have a Facture edge
+    (only her Client node does) -- confirms the signal genuinely walks the
+    client, not some shortcut that would silently always read false."""
+    response = client.get("/admin/pipeline")
+    colonnes = response.json()["colonnes"]
+    d2026_001 = next(
+        d for col in colonnes for d in col["devis"] if d["id"] == "D2026-001"
+    )
+    assert d2026_001["a_une_facture"] is True  # Mme Pasquier has 11 real invoices

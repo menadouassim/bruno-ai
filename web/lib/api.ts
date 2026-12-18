@@ -164,3 +164,30 @@ export function getDevisForClient(token: string): Promise<ClientDevisView> {
 export function accepterDevisPourClient(token: string): Promise<{ devis_id: string; accepte_le: string }> {
   return request(`/client/devis/${encodeURIComponent(token)}/accepter`, { method: "POST" });
 }
+
+export type PipelineCard = {
+  id: string;
+  client: string;
+  montant_cents: number | null;
+  date: string | null;
+  // Client-level signals, not devis-level -- see api/pipeline.py: a true
+  // value means "this client has one of these somewhere", never "this
+  // exact devis has one".
+  a_une_note_visite: boolean;
+  a_un_chantier: boolean;
+  a_une_facture: boolean;
+};
+
+export type PipelineColumn = {
+  statut: string | null;
+  titre: string;
+  devis: PipelineCard[];
+};
+
+export type PipelineResponse = {
+  colonnes: PipelineColumn[];
+};
+
+export function getAdminPipeline(): Promise<PipelineResponse> {
+  return request<PipelineResponse>("/admin/pipeline");
+}

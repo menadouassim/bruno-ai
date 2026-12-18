@@ -1,6 +1,10 @@
+import Link from "next/link";
 import { Suspense } from "react";
-import { Users, FileText, Receipt, TrendingUp, Crown, Trophy } from "lucide-react";
-import { getAdminStats, formatMontant } from "@/lib/api";
+import {
+  Users, FileText, Receipt, TrendingUp, Crown, Trophy,
+  ClipboardList, Hammer, Receipt as ReceiptIcon,
+} from "lucide-react";
+import { getAdminStats, getAdminPipeline, formatMontant, type PipelineCard } from "@/lib/api";
 import {
   Card,
   CardHeader,
@@ -8,7 +12,96 @@ import {
   CardDescription,
   CardContent,
 } from "@/components/ui/card";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { ConfidenceBadge } from "@/components/confidence-badge";
+
+// Real pipeline stages (left to right, the happy path) vs. terminal/
+// exception columns vs. the one bucket that isn't a stage at all -- a
+// missing status in the source spreadsheet. Styled distinctly so "no data"
+// never reads as "a stage of the process".
+const EXCEPTION_STATUSES = new Set(["lost", "redo"]);
+
+function SignalIcon({
+  active,
+  icon: Icon,
+  label,
+}: {
+  active: boolean;
+  icon: React.ElementType;
+  label: string;
+}) {
+  return (
+    <Tooltip>
+      <TooltipTrigger>
+        <Icon className={`size-3.5 ${active ? "text-foreground" : "text-border"}`} />
+      </TooltipTrigger>
+      <TooltipContent>{label} {active ? "" : "(aucune trace chez ce client)"}</TooltipContent>
+    </Tooltip>
+  );
+}
+
+function PipelineCardView({ devis }: { devis: PipelineCard }) {
+  return (
+    <Link
+      href={`/admin/devis/${encodeURIComponent(devis.id)}`}
+      className="flex flex-col gap-1.5 rounded-lg border bg-card p-3 text-sm transition-colors hover:border-foreground/30"
+    >
+      <div className="flex items-center justify-between gap-2">
+        <span className="font-mono text-xs text-muted-foreground">{devis.id}</span>
+        <span className="font-medium">{formatMontant(devis.montant_cents)}</span>
+      </div>
+      <div className="truncate">{devis.client}</div>
+      <div className="flex items-center gap-2 pt-1">
+        <SignalIcon active={devis.a_une_note_visite} icon={ClipboardList} label="Notes de visite" />
+        <SignalIcon active={devis.a_un_chantier} icon={Hammer} label="Chantier/pose" />
+        <SignalIcon active={devis.a_une_facture} icon={ReceiptIcon} label="Facture(s)" />
+      </div>
+    </Link>
+  );
+}
+
+async function Pipeline() {
+  const { colonnes } = await getAdminPipeline();
+  return (
+    <div className="flex flex-col gap-3">
+      <div>
+        <h2 className="text-base font-semibold">Pipeline des devis</h2>
+        <p className="text-sm text-muted-foreground">
+          Où en est chaque devis, avec des indices (notes de visite, chantier, facture) qui
+          viennent du client, pas forcément de ce devis précis.
+        </p>
+      </div>
+      <div className="flex gap-4 overflow-x-auto pb-2">
+        {colonnes
+          .filter((col) => col.devis.length > 0 || col.statut !== "autre")
+          .map((col) => (
+            <div key={col.statut ?? "null"} className="flex w-64 shrink-0 flex-col gap-2">
+              <div
+                className={`flex items-center justify-between rounded-lg px-2 py-1.5 text-xs font-medium ${
+                  col.statut === null
+                    ? "border border-dashed text-muted-foreground"
+                    : EXCEPTION_STATUSES.has(col.statut)
+                    ? "bg-muted text-muted-foreground"
+                    : "bg-secondary text-secondary-foreground"
+                }`}
+              >
+                <span>{col.titre}</span>
+                <span>{col.devis.length}</span>
+              </div>
+              <div className="flex flex-col gap-2">
+                {col.devis.map((devis) => (
+                  <PipelineCardView key={devis.id} devis={devis} />
+                ))}
+                {col.devis.length === 0 && (
+                  <p className="px-2 text-xs text-muted-foreground">Aucun</p>
+                )}
+              </div>
+            </div>
+          ))}
+      </div>
+    </div>
+  );
+}
 
 function StatCard({
   icon: Icon,
@@ -150,6 +243,9 @@ export default function AdminOverviewPage() {
       </div>
       <Suspense fallback={<p className="text-sm text-muted-foreground">Chargement…</p>}>
         <Overview />
+      </Suspense>
+      <Suspense fallback={<p className="text-sm text-muted-foreground">Chargement du pipeline…</p>}>
+        <Pipeline />
       </Suspense>
     </div>
   );
