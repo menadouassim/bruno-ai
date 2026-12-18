@@ -53,6 +53,10 @@ export type DevisLien = {
   element_lie: { id: string; type: string; label: string } | null;
   source: string;
   note: string;
+  // Present only on a second-hop fact (e.g. a product's own
+  // SOUMIS_A_LA_REGLE edge, surfaced here because it's one hop further than
+  // the devis itself) -- names which first-hop node it was reached through.
+  via?: { id: string; type: string; label: string };
 };
 
 export type DevisGraphResponse = {
