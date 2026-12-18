@@ -3,6 +3,7 @@ from pathlib import Path
 import pytest
 from fastapi.testclient import TestClient
 
+import api.ask as ask_module
 from api.main import app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -86,3 +87,39 @@ def test_valider_pre_devis_happy_path():
     )
     assert response.status_code == 200
     assert response.json()["decision"] == "valide"
+
+
+def test_ask_with_no_known_entity_is_honest_without_calling_llm():
+    response = client.post("/ask", json={"question": "Quelle est la météo à Paris demain ?"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["faits_utilises"] == []
+    assert "Aucune entité connue" in body["reponse"]
+
+
+def test_ask_with_empty_question_is_a_json_error():
+    response = client.post("/ask", json={"question": "   "})
+    assert response.status_code == 400
+    assert "erreur" in response.json()
+
+
+def test_ask_with_known_client_grounds_answer_in_sourced_facts(monkeypatch):
+    monkeypatch.setattr(ask_module, "_call_groq", lambda question, faits: "Réponse factice citant [1].")
+    response = client.post("/ask", json={"question": "Que sait-on sur Mme Pasquier ?"})
+    assert response.status_code == 200
+    body = response.json()
+    assert body["reponse"] == "Réponse factice citant [1]."
+    assert len(body["faits_utilises"]) > 0
+    for fait in body["faits_utilises"]:
+        assert fait["confiance"] in ("certain", "a_verifier")
+        assert fait["source"]
+
+
+def test_ask_llm_failure_is_a_json_error_not_a_crash(monkeypatch):
+    def _boom(question, faits):
+        raise RuntimeError("Groq returned HTTP 503: service indisponible")
+
+    monkeypatch.setattr(ask_module, "_call_groq", _boom)
+    response = client.post("/ask", json={"question": "Que sait-on sur Mme Pasquier ?"})
+    assert response.status_code == 502
+    assert "erreur" in response.json()

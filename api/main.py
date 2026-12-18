@@ -16,6 +16,7 @@ from pathlib import Path
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import JSONResponse
 
+from api.ask import DemandeQuestion, repondre
 from api.graph import build_graph
 from api.models import DecisionPreDevis, DemandePrix, LigneDevisDemande
 from api.pricing import LigneDemandee, SimulateurPrix
@@ -106,6 +107,23 @@ def demander_prix(demande: DemandePrix):
     simulateur = _get_simulateur()
     lignes = [LigneDemandee(reference=l.reference, quantite=l.quantite) for l in demande.lignes]
     return simulateur.simuler(lignes)
+
+
+@app.post("/ask")
+def poser_question(demande: DemandeQuestion):
+    """Plain-French question in, grounded answer out (ticket API-03): finds
+    which known client/devis/produit the question is about, walks the graph
+    around them, and has Groq answer strictly from those facts -- which are
+    returned alongside the answer so every claim stays traceable to its
+    source, same as the rest of this API."""
+    question = demande.question.strip()
+    if not question:
+        raise HTTPException(status_code=400, detail="La question ne peut pas être vide")
+    graph = _get_graph()
+    try:
+        return repondre(question, graph)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=502, detail=str(exc)) from exc
 
 
 @app.post("/pre-devis/valider")
