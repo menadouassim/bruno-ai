@@ -1,0 +1,81 @@
+{
+  "total_ht_cents": 219216,
+  "tva_cents": 12057,
+  "total_ttc_cents": 231273,
+  "acompte_cents": 69382,
+  "taux_acompte": "0.30",
+  "lignes": [
+    {
+      "designation": "Porte-fenêtre PVC 2 vantaux avec soubassement",
+      "unite": "u",
+      "quantite": "1",
+      "prix_unitaire_ht_cents": 70380,
+      "taux_tva": "0.055",
+      "montant_ht_cents": 70380
+    },
+    {
+      "designation": "Fenêtre PVC 2 vantaux Elegant ThermoFibra",
+      "unite": "u",
+      "quantite": "2",
+      "prix_unitaire_ht_cents": 43499,
+      "taux_tva": "0.055",
+      "montant_ht_cents": 86998
+    },
+    {
+      "designation": "Dépose des menuiseries existantes",
+      "unite": "h",
+      "quantite": "1.8",
+      "prix_unitaire_ht_cents": 5500,
+      "taux_tva": "0.055",
+      "montant_ht_cents": 9900
+    },
+    {
+      "designation": "Pose — Fenêtre PVC 2 vantaux prof Elegant ThermoFibra (× 2)",
+      "unite": "h",
+      "quantite": "4",
+      "prix_unitaire_ht_cents": 5500,
+      "taux_tva": "0.055",
+      "montant_ht_cents": 22000
+    },
+    {
+      "designation": "Pose — Porte-fenêtre PVC 2 vantaux avec soubassement",
+      "unite": "h",
+      "quantite": "3",
+      "prix_unitaire_ht_cents": 5500,
+      "taux_tva": "0.055",
+      "montant_ht_cents": 16500
+    },
+    {
+      "designation": "Majoration accès difficile (étage 3 sans ascenseur, +15%)",
+      "unite": "forfait",
+      "quantite": "1",
+      "prix_unitaire_ht_cents": 5500,
+      "taux_tva": "0.055",
+      "montant_ht_cents": 5500
+    },
+    {
+      "designation": "Frais de déplacement",
+      "unite": "forfait",
+      "quantite": "1",
+      "prix_unitaire_ht_cents": 0,
+      "taux_tva": null,
+      "montant_ht_cents": 0
+    },
+    {
+      "designation": "Frais de restauration de l'équipe",
+      "unite": "forfait",
+      "quantite": "1",
+      "prix_unitaire_ht_cents": 2407,
+      "taux_tva": "0.055",
+      "montant_ht_cents": 2407
+    },
+    {
+      "designation": "Surcharge énergétique",
+      "unite": "forfait",
+      "quantite": "1",
+      "prix_unitaire_ht_cents": 5531,
+      "taux_tva": "0.055",
+      "montant_ht_cents": 5531
+    }
+  ]
+}
