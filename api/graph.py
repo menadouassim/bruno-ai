@@ -1,0 +1,256 @@
+"""The knowledge graph (ticket API-02): links clients, chantiers, devis, produits,
+fournisseurs, regles and factures with explicit ids and source files.
+
+Deterministic and basic on purpose: exact-key matches (client_key, reference) are
+marked "certain"; anything found only by matching free text is marked
+"a_verifier" -- never silently treated as equally reliable. No AI, no network.
+
+Call build_graph(prepared_dir, referential_path) to get a populated KnowledgeGraph.
+Nothing here runs at import time.
+"""
+
+import json
+import re
+import unicodedata
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from api.referential import load_referential
+
+
+def normalize(text):
+    """Casefolds and strips accents, for loose matching only (never for ids)."""
+    text = unicodedata.normalize("NFKD", str(text or "").lower())
+    return "".join(c for c in text if not unicodedata.combining(c))
+
+
+@dataclass
+class Node:
+    id: str
+    type: str
+    data: dict
+    source_file: str
+
+
+@dataclass
+class Edge:
+    from_id: str
+    to_id: str
+    relation: str
+    confidence: str  # "certain" or "a_verifier"
+    source_file: str
+    note: str = ""
+
+
+class KnowledgeGraph:
+    """Plain in-memory graph: a dict of nodes and a list of edges."""
+
+    def __init__(self):
+        self.nodes = {}
+        self.edges = []
+
+    def add_node(self, node_id, type_, data, source_file):
+        if node_id in self.nodes:
+            return self.nodes[node_id]
+        node = Node(id=node_id, type=type_, data=data, source_file=source_file)
+        self.nodes[node_id] = node
+        return node
+
+    def add_edge(self, from_id, to_id, relation, confidence, source_file, note=""):
+        self.edges.append(Edge(from_id, to_id, relation, confidence, source_file, note))
+
+    def node(self, node_id):
+        return self.nodes.get(node_id)
+
+    def links_for(self, node_id):
+        """Every edge touching node_id, with the other node and its source."""
+        results = []
+        for edge in self.edges:
+            if edge.from_id == node_id:
+                other = self.nodes.get(edge.to_id)
+            elif edge.to_id == node_id:
+                other = self.nodes.get(edge.from_id)
+            else:
+                continue
+            results.append({"edge": edge, "other_node": other})
+        return results
+
+    def counts(self):
+        by_type = {}
+        for node in self.nodes.values():
+            by_type[node.type] = by_type.get(node.type, 0) + 1
+        return by_type
+
+
+def _load_json(path):
+    if not path.exists():
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def _add_client(graph, client_key, display_name, source_file):
+    if not client_key:
+        return None
+    node_id = f"client:{client_key}"
+    graph.add_node(node_id, "Client", {"nom": display_name}, source_file)
+    return node_id
+
+
+# Maps a catalog "Categorie" cell to the keyword(s) that would name it in free
+# text (devis descriptions say "fenetre"/"porte"/etc, never the catalog's own
+# category label, and never consistently singular or plural).
+CATEGORY_KEYWORDS = {
+    "Fenêtres Alu": "fenetre", "Fenêtres PVC": "fenetre", "Fenêtres Bois": "fenetre",
+    "Baies Vitrées": "baie", "Portes d'entrée": "porte", "Volets Roulants": "volet",
+}
+MATERIAL_KEYWORDS = ("alu", "pvc", "bois")
+
+
+def _link_devis_to_product(graph, devis_id, description, produits, source_file):
+    """Loose keyword match from free-text devis description to catalog products.
+    Always marked a_verifier: a text match is never treated as a confirmed id.
+    Category must match; material is used only to prefer a candidate when the
+    category alone matches more than one product.
+
+    Known limitation, left as-is on purpose: a devis description often lists
+    several different items in one string (e.g. "Porte alu, Fenetre alu, Volet
+    bois"), and this function matches against that whole string, not a single
+    item. A material keyword from one item can therefore wrongly tip the
+    preference for a different item's candidate. Splitting the description into
+    individual line items is a separate, bigger piece of work (see the project's
+    graph-schema notes on OuvrageRelevé) -- out of scope here. The a_verifier
+    confidence tag exists precisely so this imprecision is never mistaken for a
+    confirmed match."""
+    desc_norm = normalize(description)
+    candidates = [
+        p for p in produits
+        if CATEGORY_KEYWORDS.get(p.categorie) and CATEGORY_KEYWORDS[p.categorie] in desc_norm
+    ]
+    if len(candidates) > 1:
+        with_material = [
+            p for p in candidates
+            if any(m in desc_norm and m in normalize(p.designation) for m in MATERIAL_KEYWORDS)
+        ]
+        if with_material:
+            candidates = with_material
+    for produit in candidates:
+        graph.add_edge(
+            devis_id, f"produit:{produit.reference}", "CONTIENT_PROBABLEMENT",
+            "a_verifier", source_file,
+            note=f"correspondance mot-clé catégorie/matériau sur '{description}'",
+        )
+
+
+def build_graph(prepared_dir, referential_path):
+    prepared_dir = Path(prepared_dir)
+    graph = KnowledgeGraph()
+
+    referentiel = load_referential(referential_path)
+
+    for regle in referentiel.regles:
+        graph.add_node(f"regle:{regle.code}", "RegleTva", regle.__dict__, regle.source_fichier)
+
+    fournisseurs_vus = set()
+    for produit in referentiel.produits:
+        graph.add_node(f"produit:{produit.reference}", "ProduitCatalogue",
+                        produit.__dict__, produit.source_fichier)
+        if produit.fournisseur not in fournisseurs_vus:
+            graph.add_node(f"fournisseur:{produit.fournisseur}", "Fournisseur",
+                            {"nom": produit.fournisseur}, produit.source_fichier)
+            fournisseurs_vus.add(produit.fournisseur)
+        graph.add_edge(f"produit:{produit.reference}", f"fournisseur:{produit.fournisseur}",
+                        "FOURNI_PAR", "certain", produit.source_fichier)
+
+    for accord in referentiel.accords:
+        node_id = f"accord:{accord.fournisseur}"
+        graph.add_node(node_id, "AccordCadre", accord.__dict__, accord.source_fichier)
+        fournisseur_id = f"fournisseur:{accord.fournisseur}"
+        if fournisseur_id in graph.nodes:
+            graph.add_edge(fournisseur_id, node_id, "A_NEGOCIE", "certain", accord.source_fichier)
+
+    devis_data = _load_json(prepared_dir / "devis_2026.json")
+    if devis_data:
+        for quote in devis_data["quotes"]:
+            devis_id = f"devis:{quote['quote_id']}"
+            graph.add_node(devis_id, "Devis", quote, quote["source_file"])
+            client_id = _add_client(graph, quote["client_key"], quote["client"], quote["source_file"])
+            if client_id:
+                graph.add_edge(devis_id, client_id, "CONCERNE", "certain", quote["source_file"])
+            _link_devis_to_product(graph, devis_id, quote["description"],
+                                    referentiel.produits, quote["source_file"])
+
+    planning_data = _load_json(prepared_dir / "planning_poses_2026.json")
+    if planning_data:
+        for pose in planning_data["poses"]:
+            chantier_id = f"chantier:{pose['pose_id']}"
+            graph.add_node(chantier_id, "Chantier", pose, pose["source_file"])
+            client_id = _add_client(graph, pose["client_key"], pose["client"], pose["source_file"])
+            if client_id:
+                graph.add_edge(chantier_id, client_id, "POUR", "certain", pose["source_file"])
+
+    anciens_devis = _load_json(prepared_dir / "anciens_devis.json")
+    if anciens_devis:
+        for quote in anciens_devis["devis"]:
+            devis_id = f"devis:{quote['numero_devis']}"
+            graph.add_node(devis_id, "Devis", quote, quote["fichier_source"])
+            # Old PDF client names are known-messy (filenames don't match the client
+            # inside) -- never treated as a confirmed id, always a_verifier.
+            client_key = normalize(quote["client"])
+            client_id = f"client:{client_key}"
+            graph.add_node(client_id, "Client", {"nom": quote["client"]}, quote["fichier_source"])
+            graph.add_edge(devis_id, client_id, "CONCERNE", "a_verifier", quote["fichier_source"],
+                            note="nom extrait du PDF, jamais du nom de fichier")
+        for ligne in anciens_devis["lignes"]:
+            devis_id = f"devis:{ligne['numero_devis']}"
+            _link_devis_to_product(graph, devis_id, ligne["designation"],
+                                    referentiel.produits, ligne["fichier_source"])
+
+    comptabilite = _load_json(prepared_dir / "comptabilite.json")
+    if comptabilite:
+        for ecriture in comptabilite["ecritures"]:
+            if ecriture["journal_code"] != "VE":
+                continue  # only sales entries can possibly match a devis
+            facture_id = f"facture:{ecriture['piece_ref']}:{ecriture['ligne_source']}"
+            graph.add_node(facture_id, "Facture", ecriture, "data/prepared/comptabilite.json")
+            # Try to link to a devis by matching the piece reference against the
+            # devis's own numbers -- textual, so always a_verifier.
+            piece_norm = normalize(ecriture["piece_ref"])
+            if devis_data:
+                for quote in devis_data["quotes"]:
+                    if normalize(quote["raw_id"]) in piece_norm or \
+                       normalize(quote["quote_id"]) in piece_norm:
+                        graph.add_edge(
+                            facture_id, f"devis:{quote['quote_id']}", "REGLE",
+                            "a_verifier", "data/prepared/comptabilite.json",
+                            note=f"rapprochement texte sur la pièce '{ecriture['piece_ref']}'",
+                        )
+
+    # Supplier invoices (needs a Groq API key to regenerate -- absent here is a
+    # normal state, not an error: just fewer Facture nodes, nothing crashes).
+    factures_fournisseurs = _load_json(prepared_dir / "factures_fournisseurs.json")
+    if factures_fournisseurs:
+        for facture in factures_fournisseurs["factures"]:
+            graph.add_node(f"facture:{facture['numero_facture']}", "Facture",
+                            facture, facture["fichier_source"])
+        correspondances = _load_json(prepared_dir / "correspondances_factures_produits.json")
+        if correspondances:
+            for match in correspondances["correspondances"]:
+                facture_id = f"facture:{match['numero_facture']}"
+                if match["statut"] == "confirme" and match["reference_catalogue_confirmee"]:
+                    graph.add_edge(
+                        facture_id, f"produit:{match['reference_catalogue_confirmee']}",
+                        "CORRESPOND_A", "certain", match["source_facture"],
+                    )
+                else:
+                    # No confirmed product: record the uncertainty as its own node
+                    # instead of guessing a product id that may not exist.
+                    anomalie_id = f"anomalie:{facture_id}:{match['ligne_facture']}"
+                    graph.add_node(anomalie_id, "Anomalie", {
+                        "statut": match["statut"], "motif": match["motif"],
+                        "reference_facture": match["reference_facture"],
+                        "candidats": match["candidats"],
+                    }, match["source_facture"])
+                    graph.add_edge(facture_id, anomalie_id, "A_VERIFIER",
+                                    "a_verifier", match["source_facture"], note=match["motif"])
+
+    return graph
