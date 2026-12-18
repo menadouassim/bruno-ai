@@ -2,12 +2,13 @@
 
 import { ThemeProvider as NextThemesProvider } from "next-themes";
 
-// This whole app was designed dark-first; force dark as the default rather
-// than following the OS/"system" preference, which would otherwise flash
-// or stay light for anyone whose system is in light mode.
+// Design language copied from itsneat.digital at the user's request, which
+// is light-only -- forced here (not just defaulted) so OS dark-mode
+// preference can never flip it, and globals.css no longer defines a .dark
+// override to flip to anyway.
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   return (
-    <NextThemesProvider attribute="class" defaultTheme="dark" enableSystem={false}>
+    <NextThemesProvider attribute="class" forcedTheme="light" enableSystem={false}>
       {children}
     </NextThemesProvider>
   );
