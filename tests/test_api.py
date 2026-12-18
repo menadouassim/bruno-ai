@@ -105,6 +105,46 @@ def test_factures_list_warns_when_groq_output_missing():
         assert "avertissement" in body
 
 
+def test_factures_list_links_each_to_its_client_honestly():
+    """A facture is only ever a_verifier-linkable to a client (name-matched
+    in the accounting label), never to a specific devis -- this route must
+    not imply a connection the data doesn't support, and must surface real
+    amounts/labels, not just a bare id (the gap that originally made
+    invoices invisible in the admin dashboard)."""
+    response = client.get("/factures")
+    body = response.json()
+    assert body["total"] > 0
+    comptabilite_sourced = [f for f in body["factures"] if f["montant_cents"] is not None]
+    assert comptabilite_sourced
+    for facture in comptabilite_sourced:
+        assert facture["label"]
+        assert facture["piece_ref"]
+        if facture["client"] is not None:
+            assert facture["client"]["confiance"] == "a_verifier"
+
+
+def test_factures_list_resolves_supplier_schema_fields_too():
+    """factures_fournisseurs.json (pipeline/extraction/groq_invoice_ocr.py's
+    output) is absent in this environment, so the real /factures route can't
+    be exercised end-to-end against it here -- this tests the field
+    resolution directly against the real supplier schema's actual field
+    names (numero_facture/date_facture/total_ttc_centimes, confirmed by
+    reading groq_invoice_ocr.py itself), so a supplier invoice's date/montant
+    don't silently come back None just because the field name differs from
+    the comptabilite.json schema this route was originally written for."""
+    from api.main import _first_present
+
+    supplier_shaped = {
+        "numero_facture": "FF-2026-042",
+        "date_facture": "2026-05-01",
+        "total_ttc_centimes": 0,  # a real (if unusual) amount -- must not be treated as missing
+        "fournisseur": "Point P",
+    }
+    assert _first_present(supplier_shaped, "piece_ref", "numero_facture") == "FF-2026-042"
+    assert _first_present(supplier_shaped, "date_ecriture", "date_facture") == "2026-05-01"
+    assert _first_present(supplier_shaped, "credit_centimes", "total_ttc_centimes") == 0
+
+
 def test_valider_pre_devis_rejects_bad_decision_as_json_error():
     response = client.post("/pre-devis/valider", json={"devis_id": "D2026-001", "decision": "sign"})
     assert response.status_code == 400

@@ -91,6 +91,29 @@ export function getDevisGraph(id: string): Promise<DevisGraphResponse> {
   return request<DevisGraphResponse>(`/devis/${encodeURIComponent(id)}/graph`);
 }
 
+export type FactureSummary = {
+  id: string;
+  label: string;
+  piece_ref: string | null;
+  date: string | null;
+  montant_cents: number | null;
+  // Never resolvable to one specific devis (confirmed: invoice amounts
+  // never equal any single devis total -- these look like partial/staged
+  // payments), only to a client, and only a_verifier.
+  client: { id: string; label: string; confiance: string } | null;
+  source: string;
+};
+
+export type FacturesListResponse = {
+  factures: FactureSummary[];
+  total: number;
+  avertissement?: string;
+};
+
+export function listFactures(): Promise<FacturesListResponse> {
+  return request<FacturesListResponse>("/factures");
+}
+
 export function ask(question: string): Promise<AskResponse> {
   return request<AskResponse>("/ask", {
     method: "POST",

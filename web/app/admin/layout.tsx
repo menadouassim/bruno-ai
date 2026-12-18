@@ -9,6 +9,9 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <Link href="/admin/devis" className="text-neutral-300 hover:text-white">
             Devis
           </Link>
+          <Link href="/admin/factures" className="text-neutral-300 hover:text-white">
+            Factures
+          </Link>
           <Link href="/admin/assistant" className="text-neutral-300 hover:text-white">
             Assistant
           </Link>

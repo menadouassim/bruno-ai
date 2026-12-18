@@ -156,12 +156,43 @@ def get_devis_graph(devis_id: str):
 @app.get("/factures")
 def list_factures():
     """List known factures (comptabilite entries always; OCR'd supplier
-    invoices only if that JSON was generated -- it needs a Groq API key)."""
+    invoices only if that JSON was generated -- it needs a Groq API key).
+
+    A facture is never reliably linkable to one specific devis (checked
+    against all real data: invoice amounts never equal any single devis
+    total -- these look like partial/staged payments) -- only to a client,
+    and only a_verifier (name-matched in the accounting label, not an exact
+    id). This route surfaces exactly that link and no more, rather than
+    implying a devis-level correspondence the data doesn't support."""
     graph = _get_graph()
-    factures = [
-        {"id": n.id, "type": n.type, "source": n.source_file}
-        for n in graph.nodes.values() if n.type == "Facture"
-    ]
+    factures = []
+    for node in graph.nodes.values():
+        if node.type != "Facture":
+            continue
+        client = None
+        for link in graph.links_for(node.id):
+            other = link["other_node"]
+            if link["edge"].relation == "CONCERNE_PROBABLEMENT" and other and other.type == "Client":
+                client = {"id": other.id, "label": other.label, "confiance": link["edge"].confidence}
+                break
+        data = node.data if isinstance(node.data, dict) else {}
+        factures.append({
+            "id": node.id.split(":", 1)[1],
+            "label": node.label,
+            # Two source schemas, same as list_devis() above: comptabilite.json
+            # uses piece_ref/date_ecriture/credit_centimes; a supplier invoice
+            # from factures_fournisseurs.json (groq_invoice_ocr.py's output --
+            # absent in this environment, but must not silently blank out if
+            # it's ever generated) uses numero_facture/date_facture/
+            # total_ttc_centimes instead. _first_present, not `or`: a real
+            # montant_cents of 0 must not be treated as missing.
+            "piece_ref": _first_present(data, "piece_ref", "numero_facture"),
+            "date": _first_present(data, "date_ecriture", "date_facture"),
+            "montant_cents": _first_present(data, "credit_centimes", "total_ttc_centimes"),
+            "client": client,
+            "source": node.source_file,
+        })
+    factures.sort(key=lambda f: f["date"] or "", reverse=True)
     reponse = {"factures": factures, "total": len(factures)}
     if not (PREPARED_DIR / "factures_fournisseurs.json").exists():
         reponse["avertissement"] = (
