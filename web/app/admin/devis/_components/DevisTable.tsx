@@ -6,6 +6,16 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { formatMontant, type DevisSummary } from "@/lib/api";
+import { Input } from "@/components/ui/input";
+import { Badge } from "@/components/ui/badge";
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableRow,
+  TableHead,
+  TableCell,
+} from "@/components/ui/table";
 
 function formatDate(date: string | null): string {
   if (!date) return "—";
@@ -15,6 +25,21 @@ function formatDate(date: string | null): string {
 function formatTaux(pct: number | null): string {
   if (pct === null) return "—";
   return `${pct.toLocaleString("fr-FR")} %`;
+}
+
+const STATUT_LABELS: Record<string, string> = {
+  signed: "Signé",
+  sent: "Envoyé",
+  follow_up: "Relancé",
+  redo: "À refaire",
+  lost: "Perdu",
+  pending: "En attente",
+};
+
+function StatutBadge({ statut }: { statut: string | null }) {
+  if (!statut) return <span className="text-sm text-muted-foreground">—</span>;
+  const variant = statut === "signed" ? "default" : statut === "lost" ? "destructive" : "secondary";
+  return <Badge variant={variant}>{STATUT_LABELS[statut] ?? statut}</Badge>;
 }
 
 export default function DevisTable({ initialDevis }: { initialDevis: DevisSummary[] }) {
@@ -31,59 +56,58 @@ export default function DevisTable({ initialDevis }: { initialDevis: DevisSummar
 
   return (
     <div className="flex flex-col gap-4">
-      <input
+      <Input
         type="search"
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         placeholder="Rechercher par client ou numéro de devis…"
-        className="w-full max-w-sm rounded border border-neutral-800 bg-neutral-900 px-3 py-2 text-sm placeholder:text-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-600"
+        className="max-w-sm"
       />
 
-      <div className="overflow-x-auto rounded border border-neutral-800">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-neutral-800 bg-neutral-900 text-left text-neutral-400">
-              <th className="px-3 py-2 font-medium">Devis</th>
-              <th className="px-3 py-2 font-medium">Client</th>
-              <th className="px-3 py-2 font-medium">Date</th>
-              <th className="px-3 py-2 font-medium">Montant</th>
-              <th className="px-3 py-2 font-medium">Taux TVA</th>
-              <th className="px-3 py-2 font-medium">Statut</th>
-            </tr>
-          </thead>
-          <tbody>
+      <div className="overflow-hidden rounded-lg border">
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>Devis</TableHead>
+              <TableHead>Client</TableHead>
+              <TableHead>Date</TableHead>
+              <TableHead>Montant</TableHead>
+              <TableHead>Taux TVA</TableHead>
+              <TableHead>Statut</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
             {filtered.map((devis) => (
-              <tr
-                key={devis.id}
-                className="border-b border-neutral-900 last:border-0 hover:bg-neutral-900/60"
-              >
-                <td className="px-3 py-2">
+              <TableRow key={devis.id}>
+                <TableCell>
                   <Link
                     href={`/admin/devis/${encodeURIComponent(devis.id)}`}
-                    className="font-mono text-neutral-200 hover:text-white hover:underline"
+                    className="font-mono text-foreground hover:underline"
                   >
                     {devis.id}
                   </Link>
-                </td>
-                <td className="px-3 py-2 text-neutral-200">{devis.client}</td>
-                <td className="px-3 py-2 text-neutral-400">{formatDate(devis.date)}</td>
-                <td className="px-3 py-2 text-neutral-200">{formatMontant(devis.montant_cents)}</td>
-                <td className="px-3 py-2 text-neutral-400">{formatTaux(devis.taux_tva_pct)}</td>
-                <td className="px-3 py-2 text-neutral-400">{devis.statut ?? "—"}</td>
-              </tr>
+                </TableCell>
+                <TableCell>{devis.client}</TableCell>
+                <TableCell className="text-muted-foreground">{formatDate(devis.date)}</TableCell>
+                <TableCell>{formatMontant(devis.montant_cents)}</TableCell>
+                <TableCell className="text-muted-foreground">{formatTaux(devis.taux_tva_pct)}</TableCell>
+                <TableCell>
+                  <StatutBadge statut={devis.statut} />
+                </TableCell>
+              </TableRow>
             ))}
             {filtered.length === 0 && (
-              <tr>
-                <td colSpan={6} className="px-3 py-6 text-center text-neutral-500">
+              <TableRow>
+                <TableCell colSpan={6} className="text-center text-muted-foreground">
                   Aucun devis ne correspond à « {query} ».
-                </td>
-              </tr>
+                </TableCell>
+              </TableRow>
             )}
-          </tbody>
-        </table>
+          </TableBody>
+        </Table>
       </div>
 
-      <p className="text-xs text-neutral-500">
+      <p className="text-xs text-muted-foreground">
         {filtered.length} / {initialDevis.length} devis affichés.
       </p>
     </div>

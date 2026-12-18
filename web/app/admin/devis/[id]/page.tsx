@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import {
   ApiError,
   getDevis,
@@ -8,6 +9,10 @@ import {
   formatMontant,
   type DevisLien,
 } from "@/lib/api";
+import { ConfidenceBadge } from "@/components/confidence-badge";
+import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Skeleton } from "@/components/ui/skeleton";
 
 // Fields already shown in the summary header above, or purely internal
 // (row/file bookkeeping) -- skipped here so the raw-data table doesn't
@@ -61,6 +66,15 @@ function formatFieldValue(key: string, value: unknown): string {
   return String(value);
 }
 
+const STATUT_LABELS: Record<string, string> = {
+  signed: "Signé",
+  sent: "Envoyé",
+  follow_up: "Relancé",
+  redo: "À refaire",
+  lost: "Perdu",
+  pending: "En attente",
+};
+
 // Only translated for relations actually returned by GET /devis/{id}/graph
 // (CONTIENT_PROBABLEMENT, CONCERNE, and now SOUMIS_A_LA_REGLE as a
 // second-hop fact via the matched product -- all verified against the live
@@ -93,48 +107,37 @@ function sortLiens(liens: DevisLien[]): DevisLien[] {
   });
 }
 
-function ConfidenceBadge({ confiance }: { confiance: "certain" | "a_verifier" }) {
-  if (confiance === "certain") {
-    return (
-      <span className="inline-block rounded-full border border-emerald-700 bg-emerald-900/50 px-2 py-0.5 text-xs font-medium text-emerald-300">
-        Certain
-      </span>
-    );
-  }
-  return (
-    <span className="inline-block rounded-full border border-dashed border-amber-600 bg-amber-900/30 px-2 py-0.5 text-xs font-medium text-amber-300">
-      À vérifier
-    </span>
-  );
-}
-
 function LienCard({ lien }: { lien: DevisLien }) {
   return (
-    <li className="rounded border border-neutral-800 bg-neutral-900/60 p-3">
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="text-sm font-medium text-neutral-100">
-          {RELATION_LABELS[lien.relation] ?? lien.relation}
-        </span>
-        <ConfidenceBadge confiance={lien.confiance} />
-      </div>
-      {lien.element_lie && (
-        <p className="mt-1 text-sm text-neutral-200">
-          {TYPE_LABELS[lien.element_lie.type] ?? lien.element_lie.type} : {lien.element_lie.label}
-        </p>
-      )}
-      {lien.via && (
-        <p className="mt-1 text-xs italic text-neutral-500">
-          via {TYPE_LABELS[lien.via.type] ?? lien.via.type} : {lien.via.label} — fait de second
-          niveau, pas un lien direct du devis
-        </p>
-      )}
-      {lien.note && <p className="mt-2 text-sm text-neutral-300">{lien.note}</p>}
-      <p className="mt-2 text-xs text-neutral-500">source : {lien.source}</p>
-    </li>
+    <Card size="sm">
+      <CardContent className="flex flex-col gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-sm font-medium">
+            {RELATION_LABELS[lien.relation] ?? lien.relation}
+          </span>
+          <ConfidenceBadge confiance={lien.confiance} />
+        </div>
+        {lien.element_lie && (
+          <p className="text-sm text-foreground/90">
+            {TYPE_LABELS[lien.element_lie.type] ?? lien.element_lie.type} : {lien.element_lie.label}
+          </p>
+        )}
+        {lien.via && (
+          <p className="border-l-2 border-border pl-2 text-xs italic text-muted-foreground">
+            via {TYPE_LABELS[lien.via.type] ?? lien.via.type} : {lien.via.label} — fait de second
+            niveau, pas un lien direct du devis
+          </p>
+        )}
+        {lien.note && <p className="text-sm text-muted-foreground">{lien.note}</p>}
+        <p className="text-xs text-muted-foreground">source : {lien.source}</p>
+      </CardContent>
+    </Card>
   );
 }
 
-async function DevisDetailContent({ id }: { id: string }) {
+async function DevisDetailContent({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+
   let devis;
   let graph;
   try {
@@ -172,91 +175,102 @@ async function DevisDetailContent({ id }: { id: string }) {
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <Link href="/admin/devis" className="text-sm text-neutral-400 hover:text-white">
-          ← Tous les devis
+        <Link
+          href="/admin/devis"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground"
+        >
+          <ArrowLeft className="size-4" />
+          Tous les devis
         </Link>
       </div>
 
-      <div className="rounded border border-neutral-800 bg-neutral-900/60 p-4">
-        <div className="flex flex-wrap items-baseline gap-3">
-          <h1 className="text-lg font-semibold text-neutral-100">{devis.id}</h1>
-          <span className="text-neutral-300">{client}</span>
-          {statut && (
-            <span className="rounded-full border border-neutral-700 bg-neutral-800 px-2 py-0.5 text-xs text-neutral-300">
-              {statut}
-            </span>
-          )}
-        </div>
-        <dl className="mt-3 grid grid-cols-2 gap-3 text-sm sm:grid-cols-4">
-          <div>
-            <dt className="text-neutral-500">Date</dt>
-            <dd className="text-neutral-200">{date ? new Date(date).toLocaleDateString("fr-FR") : "—"}</dd>
+      <Card>
+        <CardHeader>
+          <div className="flex flex-wrap items-baseline gap-3">
+            <CardTitle className="text-lg">{devis.id}</CardTitle>
+            <span className="text-foreground/80">{client}</span>
+            {statut && <Badge variant="secondary">{STATUT_LABELS[statut] ?? statut}</Badge>}
           </div>
-          <div>
-            <dt className="text-neutral-500">Montant</dt>
-            <dd className="text-neutral-200">{formatMontant(montantCents)}</dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Taux TVA</dt>
-            <dd className="text-neutral-200">
-              {tauxTva === null ? "—" : `${tauxTva.toLocaleString("fr-FR")} %`}
-            </dd>
-          </div>
-          <div>
-            <dt className="text-neutral-500">Source</dt>
-            <dd className="truncate text-neutral-400" title={devis.source}>
-              {devis.source}
-            </dd>
-          </div>
-        </dl>
-      </div>
+        </CardHeader>
+        <CardContent>
+          <dl className="grid grid-cols-2 gap-4 text-sm sm:grid-cols-4">
+            <div>
+              <dt className="text-muted-foreground">Date</dt>
+              <dd>{date ? new Date(date).toLocaleDateString("fr-FR") : "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Montant</dt>
+              <dd>{formatMontant(montantCents)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Taux TVA</dt>
+              <dd>{tauxTva === null ? "—" : `${tauxTva.toLocaleString("fr-FR")} %`}</dd>
+            </div>
+            <div>
+              <dt className="text-muted-foreground">Source</dt>
+              <dd className="truncate" title={devis.source}>
+                {devis.source}
+              </dd>
+            </div>
+          </dl>
+        </CardContent>
+      </Card>
 
-      <section>
-        <h2 className="text-base font-semibold text-neutral-100">
-          Pourquoi ce taux de TVA et ces produits ?
-        </h2>
-        <p className="mt-1 text-sm text-neutral-500">
-          Chaque lien ci-dessous explique une donnée du devis : sa règle, son produit, sa source.
-        </p>
+      <section className="flex flex-col gap-3">
+        <div>
+          <h2 className="text-base font-semibold">Pourquoi ce taux de TVA et ces produits ?</h2>
+          <p className="text-sm text-muted-foreground">
+            Chaque lien ci-dessous explique une donnée du devis : sa règle, son produit, sa source.
+          </p>
+        </div>
         {liens.length === 0 ? (
-          <p className="mt-3 text-sm text-neutral-500">Aucun lien connu pour ce devis.</p>
+          <p className="text-sm text-muted-foreground">Aucun lien connu pour ce devis.</p>
         ) : (
-          <ul className="mt-3 flex flex-col gap-2">
+          <div className="flex flex-col gap-2">
             {liens.map((lien, i) => (
               <LienCard key={i} lien={lien} />
             ))}
-          </ul>
+          </div>
         )}
       </section>
 
-      <section>
-        <h2 className="text-base font-semibold text-neutral-100">Données brutes</h2>
+      <section className="flex flex-col gap-3">
+        <h2 className="text-base font-semibold">Données brutes</h2>
         {otherFields.length === 0 ? (
-          <p className="mt-3 text-sm text-neutral-500">Aucune autre donnée pour ce devis.</p>
+          <p className="text-sm text-muted-foreground">Aucune autre donnée pour ce devis.</p>
         ) : (
-          <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-3 rounded border border-neutral-800 bg-neutral-900/60 p-4 sm:grid-cols-2">
-            {otherFields.map(([key, value]) => (
-              <div key={key}>
-                <dt className="text-sm text-neutral-500">{humanizeKey(key)}</dt>
-                <dd className="text-sm text-neutral-200">{formatFieldValue(key, value)}</dd>
-              </div>
-            ))}
-          </dl>
+          <Card>
+            <CardContent>
+              <dl className="grid grid-cols-1 gap-x-6 gap-y-3 sm:grid-cols-2">
+                {otherFields.map(([key, value]) => (
+                  <div key={key}>
+                    <dt className="text-sm text-muted-foreground">{humanizeKey(key)}</dt>
+                    <dd className="text-sm">{formatFieldValue(key, value)}</dd>
+                  </div>
+                ))}
+              </dl>
+            </CardContent>
+          </Card>
         )}
       </section>
     </div>
   );
 }
 
-export default async function DevisDetailPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
-  const { id } = await params;
+function DevisDetailSkeleton() {
   return (
-    <Suspense fallback={<p className="text-sm text-neutral-500">Chargement du devis…</p>}>
-      <DevisDetailContent id={id} />
+    <div className="flex flex-col gap-6">
+      <Skeleton className="h-4 w-28" />
+      <Skeleton className="h-28 w-full" />
+      <Skeleton className="h-40 w-full" />
+    </div>
+  );
+}
+
+export default function DevisDetailPage({ params }: { params: Promise<{ id: string }> }) {
+  return (
+    <Suspense fallback={<DevisDetailSkeleton />}>
+      <DevisDetailContent params={params} />
     </Suspense>
   );
 }
