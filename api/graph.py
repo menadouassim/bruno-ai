@@ -106,39 +106,62 @@ CATEGORY_KEYWORDS = {
 MATERIAL_KEYWORDS = ("alu", "pvc", "bois")
 
 
+ITEM_SPLIT_RE = re.compile(r"\s*[,;]\s*|\s+et\s+")
+
+
+def _split_description_items(description):
+    """Splits a devis description into its individual item phrases. Devis
+    descriptions commonly list several distinct items in one string (e.g.
+    "Porte d'entrée alu, Fenêtre alu 1 vantail, Volet battant bois" is three
+    separate items), so each item must be matched against the catalog on its
+    own -- otherwise one item's material keyword can wrongly tip the
+    disambiguation of a different item's candidates."""
+    return [part.strip() for part in ITEM_SPLIT_RE.split(description) if part.strip()]
+
+
+def _match_item_to_products(item_text, produits):
+    """Matches a single already-split item phrase to catalog products: first
+    by category keyword, then narrows by material. Material is checked
+    against the product's own categorie/designation fields -- never against
+    the devis text's wording -- since a category like "Fenêtres Alu" doesn't
+    necessarily repeat "alu" in its free-text designation. If the item names a
+    material that no category-matched candidate's categorie or designation
+    contains, those candidates are dropped rather than returned unfiltered:
+    an unfiltered guess across different materials would be more likely wrong
+    than no guess at all."""
+    item_norm = normalize(item_text)
+    candidates = [
+        p for p in produits
+        if CATEGORY_KEYWORDS.get(p.categorie) and CATEGORY_KEYWORDS[p.categorie] in item_norm
+    ]
+    materials_in_text = [m for m in MATERIAL_KEYWORDS if m in item_norm]
+    if materials_in_text:
+        candidates = [
+            p for p in candidates
+            if any(m in normalize(p.categorie) or m in normalize(p.designation)
+                   for m in materials_in_text)
+        ]
+    return candidates
+
+
 def _link_devis_to_product(graph, devis_id, description, produits, source_file):
     """Loose keyword match from free-text devis description to catalog products.
     Always marked a_verifier: a text match is never treated as a confirmed id.
-    Category must match; material is used only to prefer a candidate when the
-    category alone matches more than one product.
 
-    Known limitation, left as-is on purpose: a devis description often lists
-    several different items in one string (e.g. "Porte alu, Fenetre alu, Volet
-    bois"), and this function matches against that whole string, not a single
-    item. A material keyword from one item can therefore wrongly tip the
-    preference for a different item's candidate. Splitting the description into
-    individual line items is a separate, bigger piece of work (see the project's
-    graph-schema notes on OuvrageRelevé) -- out of scope here. The a_verifier
-    confidence tag exists precisely so this imprecision is never mistaken for a
-    confirmed match."""
-    desc_norm = normalize(description)
-    candidates = [
-        p for p in produits
-        if CATEGORY_KEYWORDS.get(p.categorie) and CATEGORY_KEYWORDS[p.categorie] in desc_norm
-    ]
-    if len(candidates) > 1:
-        with_material = [
-            p for p in candidates
-            if any(m in desc_norm and m in normalize(p.designation) for m in MATERIAL_KEYWORDS)
-        ]
-        if with_material:
-            candidates = with_material
-    for produit in candidates:
-        graph.add_edge(
-            devis_id, f"produit:{produit.reference}", "CONTIENT_PROBABLEMENT",
-            "a_verifier", source_file,
-            note=f"correspondance mot-clé catégorie/matériau sur '{description}'",
-        )
+    The description is split into individual item phrases (see
+    _split_description_items) and each is matched independently (see
+    _match_item_to_products), producing its own edge(s) noting which specific
+    item phrase it came from. An item with no matching candidate (e.g. a
+    manual "volet battant" when the catalog only has "Volets Roulants") is
+    left with no edge -- that is a real catalog gap, not something to guess
+    around."""
+    for item_text in _split_description_items(description):
+        for produit in _match_item_to_products(item_text, produits):
+            graph.add_edge(
+                devis_id, f"produit:{produit.reference}", "CONTIENT_PROBABLEMENT",
+                "a_verifier", source_file,
+                note=f"correspondance mot-clé sur l'item '{item_text}'",
+            )
 
 
 def build_graph(prepared_dir, referential_path):
